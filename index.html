@@ -12,10 +12,10 @@
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
-<header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./prep.html">מסך הכנה לחזרה</a></header>
-<main class="wrap" id="main">
-  <section class="hero" aria-labelledby="page-heading">
-    <div><p class="kicker">ניצנים</p><h1 id="page-heading">מרוץ <span class="pop">יום הנערה</span></h1><p>מכאן פותחות את התחנות, מכינות טלפונים לחזרה ועוקבות אחר התקדמות הקבוצות.</p></div>
+<header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a id="staff-link" href="#staff-entry">למדריכות</a></header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero hero-compact" aria-labelledby="page-heading">
+    <div><p class="kicker">ניצנים</p><h1 id="page-heading">מרוץ <span class="pop">יום הנערה</span></h1><p>בחרו תחנה והתחילו לשחק. לא צריך קוד כדי לפתוח תחנה.</p><a class="btn start-race" href="../nitzanim-race-01-sync-vault/">לתחנה הראשונה שלנו <span aria-hidden="true">←</span></a></div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 350 285" width="350" height="285" focusable="false">
         <defs><pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#efe5ff" fill-opacity=".42"/></pattern></defs>
@@ -32,32 +32,39 @@
     </div>
   </section>
   <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
-  <section class="panel" aria-labelledby="board-heading">
-    <div class="panel-head"><h2 id="board-heading" tabindex="-1">לוח מצב למפעילות</h2><span class="status" id="connection">מקוון בלבד</span></div>
-    <p class="soft" id="board-intro">הלוח מציג אילו תחנות כל קבוצה השלימה ומתי. הוא מתרענן אוטומטית כשהוא פתוח.</p>
-    <form id="pin-gate" class="pin-form" autocomplete="off">
-      <label for="pin">קוד מפעילה</label>
-      <div><input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required aria-describedby="pin-error"><button class="btn" type="submit">פתחי את הלוח</button></div>
-      <p class="error" id="pin-error" role="alert" hidden>הקוד לא תואם. בדקי ונסי שוב.</p>
-    </form>
-    <div id="board" hidden>
-      <div class="meta"><p class="soft" id="board-summary" role="status"></p><div class="actions"><button class="btn ghost" id="refresh" type="button">רענני</button><button class="btn ghost" id="lock" type="button">סגרי לוח</button></div></div>
-      <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
-    </div>
-    <p id="offline-note" class="soft" hidden>אין חיבור כרגע. הלוח לא מציג נתונים במצב טיסה.</p>
-  </section>
   <section class="panel" aria-labelledby="stations-heading">
     <h2 id="stations-heading">כל התחנות</h2>
-    <p class="soft">הקישורים פתוחים ללא קוד מפעילה.</p>
-    <ul class="stations">
-      <li class="station"><a href="../nitzanim-race-01-sync-vault/"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a></li>
-      <li class="station"><a href="../nitzanim-race-02-group-photo/"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a></li>
-      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</a></li>
-      <li class="station"><a href="../nitzanim-race-04-external-wall/"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</a></li>
-      <li class="station"><a href="../nitzanim-race-05-social-circle/"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a></li>
-      <li class="station"><a href="../nitzanim-race-06-python-lab/"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a></li>
-    </ul>
+    <p class="soft">אם המדריכה נתנה לכן תחנה אחרת להתחלה, בחרו אותה כאן.</p>
+    <ol class="stations" role="list">
+      <li class="station"><a href="../nitzanim-race-01-sync-vault/" aria-label="תחנה 01: כספת ניצנים"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a></li>
+      <li class="station"><a href="../nitzanim-race-02-group-photo/" aria-label="תחנה 02: קליק קבוצתי"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a></li>
+      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/" aria-label="תחנה 03: מכבש המניפסטים"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</a></li>
+      <li class="station"><a href="../nitzanim-race-04-external-wall/" aria-label="תחנה 04: קיר הקולות"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</a></li>
+      <li class="station"><a href="../nitzanim-race-05-social-circle/" aria-label="תחנה 05: מעגל האמון והקול"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a></li>
+      <li class="station"><a href="../nitzanim-race-06-python-lab/" aria-label="תחנה 06: מעבדת Python"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a></li>
+    </ol>
   </section>
+  <details class="panel staff" id="staff">
+    <summary id="staff-entry">למדריכות <span class="staff-hint">הכנה ולוח מצב</span></summary>
+    <div class="staff-content">
+      <a class="btn ghost prep-link" href="./prep.html">למסך ההכנה לחזרה</a>
+      <section aria-labelledby="board-heading">
+        <div class="panel-head"><h2 id="board-heading" tabindex="-1">לוח מצב למדריכות</h2><span class="status" id="connection">מקוון בלבד</span></div>
+        <p class="soft" id="board-intro">הלוח מציג אילו תחנות כל קבוצה השלימה ומתי. הוא מתרענן אוטומטית כשהוא פתוח.</p>
+        <form id="pin-gate" class="pin-form" autocomplete="off">
+          <label for="pin">קוד מדריכה</label>
+          <div><input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required aria-describedby="pin-help pin-error"><button class="btn" type="submit">פתחי את הלוח</button></div>
+          <p class="soft" id="pin-help">הקוד כולל 4 ספרות.</p>
+          <p class="error" id="pin-error" role="alert" hidden>הקוד לא תואם. בדקי ונסי שוב.</p>
+        </form>
+        <div id="board" hidden>
+          <div class="meta"><p class="soft" id="board-summary" role="status"></p><div class="actions"><button class="btn ghost" id="refresh" type="button">רענני</button><button class="btn ghost" id="lock" type="button">סגרי לוח</button></div></div>
+          <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
+        </div>
+        <p id="offline-note" class="soft" hidden>אין חיבור כרגע. הלוח לא מציג נתונים במצב טיסה.</p>
+      </section>
+    </div>
+  </details>
 </main>
 <footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
 </body>

@@ -113,3 +113,39 @@ footer{border-block-start:1px solid var(--line);color:var(--muted);padding-block
   .btn,.preload-frame,.art,.skip,#pin-gate,.status,.hero::before,.hero::after{display:none!important}
   .wrap{width:100%}.hero{display:block;min-height:0}.hero h1{font-size:30pt}.panel,.team,.station{break-inside:avoid}
 }
+
+/* Keep the poster identity; fit the first action and station choices above staff tools. */
+:root{--muted:#463756;--violet:#4b288f}
+.soft,.station .state,.team li{font-size:1rem}
+.hero-compact{min-height:15rem;padding:clamp(1.55rem,3.65vw,3.4rem)}
+.hero-compact h1{font-size:clamp(3rem,5.75vw,5.2rem)}
+.hero-compact .art svg{max-height:16rem}
+.hero-compact p:not(.kicker){margin-block-start:.65rem}
+.start-race{margin-block-start:.9rem;gap:.65rem;background:var(--cyan);border-color:var(--cyan);color:var(--navy);font-size:1.11rem}
+.start-race:hover{background:#d9f4ff;color:var(--navy)}
+.start-race:focus-visible{outline-color:#fff}
+#staff-entry,main [tabindex="-1"]{scroll-margin-block-start:1rem}
+.staff{padding-block:0}
+.staff summary{cursor:pointer;min-height:48px;padding-block:.8rem;font:400 1.35rem/1.35 'Secular One',Arial,sans-serif}
+.staff summary:focus-visible,.prep-steps a:focus-visible{outline:3px solid #2853ad;outline-offset:4px}
+.staff-hint{display:inline-block;margin-inline-start:.4rem;color:var(--muted);font:650 1rem/1.3 Assistant,Arial,sans-serif}
+.staff-content{padding-block:0 1.1rem}
+.staff-content section{border-block-start:1px solid var(--line);margin-block-start:1rem;padding-block-start:1rem}
+.prep-link{margin-block-start:.6rem}
+.prep-steps ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0 0;padding:0}
+.prep-steps li{min-width:0}
+.prep-steps a{min-height:56px;display:flex;align-items:center;gap:.65rem;padding:.65rem .8rem;border:1px solid #b59cdf;border-block-end:3px solid var(--lavender);background:#f2eaff;text-decoration:none;font-size:1.14rem;height:100%}
+.prep-steps a:hover{text-decoration:underline;background:#eae0ff}
+.step-number{display:grid;place-items:center;min-width:1.95rem;min-height:1.95rem;background:var(--deep);color:white;font-weight:800}
+.station .state[data-state=ready]{color:#193f55}
+.team li .complete{display:inline-flex;flex-wrap:wrap;column-gap:.32em;justify-content:end;align-content:flex-start;color:var(--deep);font-weight:750;text-align:end}
+.team .complete time{white-space:nowrap}
+@media(max-width:42rem){
+  .hero-compact{min-height:0;padding:1.35rem 1.35rem 1.3rem}
+  .hero-compact h1{font-size:clamp(2.52rem,10.6vw,3.55rem)}
+  .hero-compact .kicker{margin-block-end:.55rem}
+  .hero-compact .art{inset:1.5rem auto auto .5rem;width:clamp(4.4rem,23vw,6.6rem);opacity:.36}
+  .prep-steps ol{grid-template-columns:1fr;gap:.4rem}
+}
+@media(max-width:23rem){.hero-compact .art{opacity:.23}.station .number{min-inline-size:1.28rem}}
+@media print{.prep-steps,.staff summary{display:none}.prep-steps a{color:black}}

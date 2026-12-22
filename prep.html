@@ -13,9 +13,9 @@
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
 <header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./">חזרה למרוץ יום הנערה</a></header>
-<main class="wrap" id="main">
-  <section class="hero" aria-labelledby="page-heading">
-    <div><p class="kicker">מרוץ יום הנערה · ניצנים</p><h1 id="page-heading">הכנה <span class="pop">לחזרה</span></h1><p>טוענות את כל התחנות מראש, על כל טלפון שישמש במרוץ.</p></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero hero-compact" aria-labelledby="page-heading">
+    <div><p class="kicker">מרוץ יום הנערה · ניצנים</p><h1 id="page-heading">הכנה <span class="pop">לחזרה</span></h1><p>שלושה צעדים להכנת כל טלפון שישמש במרוץ.</p></div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 350 285" width="350" height="285" focusable="false">
         <defs><pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#efe5ff" fill-opacity=".42"/></pattern></defs>
@@ -32,29 +32,38 @@
     </div>
   </section>
   <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
-  <section class="panel" aria-labelledby="prep-heading">
-    <div class="panel-head"><h2 id="prep-heading">טוענות לפני שמתנתקות</h2><span class="status" id="connection">נדרש חיבור לטעינה</span></div>
-    <ol class="instructions">
-      <li>התחברי ל-Wi-Fi ופתחי את הדף בטלפון שישמש במרוץ, בדפדפן הרגיל ולא בגלישה פרטית.</li>
-      <li>לחצי על "טען הכול" והשאירי את הדף פתוח עד סיום הטעינה. אם תחנה לא נטענה, פתחי אותה ידנית והמתיני שתעלה.</li>
-      <li>הפעילי מצב טיסה וכבי גם Wi-Fi אם הוא נשאר פעיל. פתחי שוב כל תחנה מהקישורים למטה ובדקי שהיא עולה.</li>
+  <nav class="prep-steps" aria-label="שלבי ההכנה">
+    <ol role="list">
+      <li><a href="#load-step"><span class="step-number" aria-hidden="true">1</span><b>טעני עם <bdi>Wi-Fi</bdi></b></a></li>
+      <li><a href="#airplane-step"><span class="step-number" aria-hidden="true">2</span><b>בדקי במצב טיסה</b></a></li>
+      <li><a href="#backup-step"><span class="step-number" aria-hidden="true">3</span><b>הכיני גיבוי</b></a></li>
     </ol>
-    <p class="soft">אם תרצי להשתמש במודל המקומי במכבש המניפסטים, פתחי אותו ידנית בזמן שיש חיבור והמתיני לסיום הורדת המודל. לוח מצב המרוץ והקיר המשותף דורשים רשת.</p>
+  </nav>
+  <section class="panel" aria-labelledby="load-step">
+    <div class="panel-head"><h2 id="load-step" tabindex="-1">1. טעני עם <bdi>Wi-Fi</bdi></h2><span class="status" id="connection">נדרש חיבור לטעינה</span></div>
+    <p class="soft">פתחי את הדף בדפדפן הרגיל בכל טלפון שישמש במרוץ, לא בגלישה פרטית. לחצי על ״טען הכול״ והשאירי את הדף פתוח עד סיום הטעינה.</p>
     <div class="actions"><button id="preload" class="btn" type="button">טען הכול</button><button id="stop-preload" class="btn ghost" type="button" hidden>עצרי טעינה</button></div>
     <progress id="progress" max="6" value="0" aria-label="התקדמות טעינת התחנות"></progress>
     <p id="prep-status" class="soft" role="status">טרם התחילה טעינה.</p>
+    <p class="soft">אם תחנה לא נטענה, פתחי אותה ידנית. אם תרצי להשתמש במודל המקומי בתחנה 03, הפעילי אותו בנפרד בזמן שיש חיבור והמתיני להורדה.</p>
   </section>
-  <section class="panel" aria-labelledby="stations-heading">
-    <h2 id="stations-heading">כל התחנות</h2>
-    <p class="soft">הקישורים פתוחים ללא קוד מפעילה.</p>
-    <ul class="stations">
-      <li class="station"><a href="../nitzanim-race-01-sync-vault/"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a><span class="state">ממתינה</span></li>
-      <li class="station"><a href="../nitzanim-race-02-group-photo/"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a><span class="state">ממתינה</span></li>
-      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</a><span class="state">ממתינה</span></li>
-      <li class="station"><a href="../nitzanim-race-04-external-wall/"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</a><span class="state">ממתינה</span></li>
-      <li class="station"><a href="../nitzanim-race-05-social-circle/"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a><span class="state">ממתינה</span></li>
-      <li class="station"><a href="../nitzanim-race-06-python-lab/"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a><span class="state">ממתינה</span></li>
-    </ul>
+  <section class="panel" aria-labelledby="airplane-step">
+    <h2 id="airplane-step" tabindex="-1">2. בדקי במצב טיסה</h2>
+    <p class="soft">אחרי הטעינה, הפעילי מצב טיסה וכבי גם <bdi>Wi-Fi</bdi> אם הוא עדיין פעיל. פתחי את כל שש התחנות ובדקי שהמשימה עולה. ״מוכנה לבדיקה״ אומר שהטעינה הסתיימה, לא שבדיקת מצב הטיסה כבר בוצעה.</p>
+    <ol class="stations" role="list">
+      <li class="station"><a href="../nitzanim-race-01-sync-vault/" aria-label="תחנה 01: כספת ניצנים" aria-describedby="state-01"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a><span class="state" id="state-01">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-02-group-photo/" aria-label="תחנה 02: קליק קבוצתי" aria-describedby="state-02"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a><span class="state" id="state-02">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/" aria-label="תחנה 03: מכבש המניפסטים" aria-describedby="state-03"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</a><span class="state" id="state-03">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-04-external-wall/" aria-label="תחנה 04: קיר הקולות" aria-describedby="state-04"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</a><span class="state" id="state-04">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-05-social-circle/" aria-label="תחנה 05: מעגל האמון והקול" aria-describedby="state-05"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a><span class="state" id="state-05">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-06-python-lab/" aria-label="תחנה 06: מעבדת Python" aria-describedby="state-06"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a><span class="state" id="state-06">ממתינה</span></li>
+    </ol>
+  </section>
+  <section class="panel" aria-labelledby="backup-step">
+    <h2 id="backup-step" tabindex="-1">3. הכיני גיבוי</h2>
+    <p class="soft">הכיני מראש עותק מודפס של גרסת הנייר בתחנות. אם תחנה לא נפתחת בשטח, השתמשי בעותק שלה והעבירי את הקבוצה הלאה לפי הוראות התחנה.</p>
+    <p class="soft">לוח מצב המרוץ והקיר המשותף דורשים אינטרנט. בלי אינטרנט, הכיני פתקים וכרטיסי מעבר לעמדת המדריכה.</p>
+    <a class="btn ghost prep-link" href="#airplane-step">לקישורי התחנות</a>
   </section>
 </main>
 <footer class="wrap">ניצנים · מרוץ יום הנערה</footer>

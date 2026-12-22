@@ -79,7 +79,7 @@ if (byId('preload')) {
       try {
         await waitForStation(link, signal);
         ++ready;
-        state.textContent = 'מוכן לבדיקה במצב טיסה';
+        state.textContent = 'הטעינה הושלמה · מוכנה לבדיקה';
         state.dataset.state = 'ready';
       } catch {
         state.textContent = signal.aborted ? 'הטעינה הופסקה' : 'לא אומת, פתחי ידנית';
@@ -105,6 +105,9 @@ if (byId('pin-gate')) {
   const fullDate = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short',timeStyle:'short'});
   const day = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short'});
   const collator = new Intl.Collator('he',{numeric:true});
+  const staff = byId('staff');
+  byId('staff-link').addEventListener('click', () => { staff.open = true; });
+  if (location.hash === '#staff-entry' || location.hash === '#board-heading') staff.open = true;
   let unlocked = false, inFlight, lastUpdated;
   const el = (tag, text, className) => {
     const node = document.createElement(tag);
@@ -152,8 +155,10 @@ if (byId('pin-gate')) {
           const time = el('time',visible);
           time.dateTime = completedAt.toISOString();
           time.title = date;
-          time.setAttribute('aria-label', `הושלמה ב-${date}`);
-          item.append(time);
+          time.setAttribute('aria-label', date);
+          const completion = el('span', 'הושלמה', 'complete');
+          completion.append(time);
+          item.append(completion);
         } else item.append(el('span','טרם הושלמה','state'));
         rows.append(item);
       }
@@ -194,7 +199,7 @@ if (byId('pin-gate')) {
     }
     if (!data?.projectUrl || !data?.key) {
       setStatus('unavailable','הלוח אינו מחובר לנתוני המרוץ');
-      message('הקישורים לתחנות זמינים למטה. התקדמות קבוצות עדיין לא זמינה כאן.');
+      message('הקישורים לתחנות זמינים גם בלי הלוח. התקדמות קבוצות עדיין לא זמינה כאן.');
       return;
     }
     const controller = new AbortController();
@@ -238,7 +243,7 @@ if (byId('pin-gate')) {
   });
   pin.addEventListener('input', () => { error.hidden = true; pin.removeAttribute('aria-invalid'); });
   byId('refresh').addEventListener('click',refresh);
-  byId('lock').addEventListener('click', () => {
+  const lockBoard = (focusPin = false) => {
     unlocked = false;
     inFlight?.abort();
     inFlight = null;
@@ -248,8 +253,10 @@ if (byId('pin-gate')) {
     gate.hidden = false;
     message('');
     netState();
-    pin.focus();
-  });
+    if (focusPin) pin.focus();
+  };
+  byId('lock').addEventListener('click', () => lockBoard(true));
+  staff.addEventListener('toggle', () => { if (!staff.open && unlocked) lockBoard(); });
   window.addEventListener('online', () => {netState(); refresh();});
   window.addEventListener('offline', () => {
     inFlight?.abort();
