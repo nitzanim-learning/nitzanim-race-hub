@@ -7,7 +7,6 @@
   <title>מרוץ יום הנערה | ניצנים</title>
   <link rel="stylesheet" href="./hub.css">
   <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
-  <script src="./hub-data.js" defer></script>
   <script src="./hub.js" defer></script>
 </head>
 <body>
@@ -31,10 +30,10 @@
       </svg>
     </div>
   </section>
-  <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
+  <noscript><p class="panel">כדי שמסך הסיום ייפתח, הפעילו JavaScript. קישורי התחנות זמינים בכל מצב.</p></noscript>
   <section class="panel" aria-labelledby="stations-heading">
     <h2 id="stations-heading">כל התחנות</h2>
-    <p class="soft">המדריכה אמרה לכן להתחיל בתחנה אחרת? לחצו על המספר שלה כאן.</p>
+    <p class="soft">המדריכה אמרה לכן להתחיל בתחנה אחרת? לחצו על המספר שלה כאן. בסוף המרוץ חזרו למפה במכשיר שבו השתמשתן.</p>
     <ol class="stations" role="list">
       <li class="station"><a href="../nitzanim-race-01-sync-vault/" aria-label="תחנה 01: כספת ניצנים"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a></li>
       <li class="station"><a href="../nitzanim-race-02-group-photo/" aria-label="תחנה 02: קליק קבוצתי"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a></li>
@@ -44,26 +43,30 @@
       <li class="station"><a href="../nitzanim-race-06-python-lab/" aria-label="תחנה 06: מעבדת Python"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a></li>
     </ol>
   </section>
+  <section class="panel finish-again" id="finish-again" hidden>
+    <h2>השלמתן את כל התחנות!</h2>
+    <button class="btn" type="button" id="reopen-finish">פתחו שוב את מסך הסיום</button>
+  </section>
   <details class="panel staff" id="staff">
-    <summary id="staff-entry">למדריכות <span class="staff-hint">הכנה ולוח מצב</span></summary>
-    <div class="staff-content">
-      <a class="btn ghost prep-link" href="./prep.html">למסך ההכנה לחזרה</a>
-      <section aria-labelledby="board-heading">
-        <div class="panel-head"><h2 id="board-heading" tabindex="-1">לוח מצב למדריכות</h2><span class="status" id="connection" hidden></span></div>
-        <p class="soft" id="board-intro">הלוח מציג אילו תחנות כל קבוצה השלימה ומתי. הוא מתרענן אוטומטית כשהוא פתוח.</p>
-        <form id="pin-gate" class="pin-form" autocomplete="off">
-          <label for="pin">קוד מדריכה</label>
-          <div><input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required aria-describedby="pin-help pin-error"><button class="btn" type="submit">פתחי את הלוח</button></div>
-          <p class="soft" id="pin-help">הקוד כולל 4 ספרות.</p>
-          <p class="error" id="pin-error" role="alert" hidden>הקוד לא תואם. בדקי ונסי שוב.</p>
-        </form>
-        <div id="board" hidden>
-          <div class="meta"><p class="soft" id="board-summary" role="status"></p><div class="actions"><button class="btn ghost" id="refresh" type="button">רענני</button><button class="btn ghost" id="lock" type="button">סגרי לוח</button></div></div>
-          <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
-        </div>
-      </section>
+    <summary id="staff-entry">למדריכות <span class="staff-hint">מדריך והכנה</span></summary>
+    <div class="staff-content actions">
+      <a class="btn ghost" href="./facilitators.html">למדריך למדריכות</a>
+      <a class="btn ghost" href="./prep.html">למסך ההכנה לחזרה</a>
     </div>
   </details>
+  <dialog id="race-finish" class="finish-dialog" aria-labelledby="finish-title" aria-describedby="finish-description">
+    <div class="finish-layout">
+      <div id="finish-confetti" aria-hidden="true"></div>
+      <div class="finish-poster">
+        <button class="finish-close" id="finish-close" type="button" aria-label="סגרי וחזרי למפה">×</button>
+        <div class="finish-tag"><span aria-hidden="true">✦</span> 6 מתוך 6 תחנות</div>
+        <h2 id="finish-title" tabindex="-1">כל הכבוד, סיימתן!</h2>
+        <p class="finish-word" id="finish-word"></p>
+        <p id="finish-description">פתרתן את האתגרים, הקשבתן זו לזו והגעתן יחד לקו הסיום. חג יום הנערה שמח!</p>
+        <a class="btn start-race" href="./feedback.html">ספרו לנו איך היה <span aria-hidden="true">←</span></a>
+      </div>
+    </div>
+  </dialog>
 </main>
 <footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
 </body>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f2ff">
+  <title>לוח תוצאות חי | מרוץ יום הנערה</title>
+  <link rel="stylesheet" href="./hub.css">
+  <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="./hub-data.js" defer></script>
+  <script src="./scoreboard.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="wrap page-nav"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./facilitators.html">למדריך למדריכות</a></header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero subhero" aria-labelledby="board-heading">
+    <div><p class="kicker">למדריכות · מרוץ יום הנערה</p><h1 id="board-heading">לוח תוצאות חי</h1><p>בדקי אילו תחנות כל קבוצה השלימה ומתי. כל קבוצה מופיעה אחרי הדיווח הראשון שלה.</p></div>
+  </section>
+  <section class="panel" aria-labelledby="progress-heading">
+    <div class="panel-head"><h2 id="progress-heading">התקדמות הקבוצות</h2><span id="connection" class="status">ממתינה לנתונים</span></div>
+    <div class="meta"><p class="soft" id="board-summary" role="status">טוענת את מצב המרוץ…</p><button class="btn ghost" id="refresh" type="button">רענני עכשיו</button></div>
+    <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
+    <noscript><p class="error">כדי להציג את הלוח, הפעילי JavaScript בדפדפן.</p></noscript>
+  </section>
+</main>
+<footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>

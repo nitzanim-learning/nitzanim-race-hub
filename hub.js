@@ -1,12 +1,6 @@
 'use strict';
 const byId = id => document.getElementById(id);
 const stationLinks = Array.from(document.querySelectorAll('.stations a'));
-const connection = byId('connection');
-const setStatus = (state, text) => {
-  connection.hidden = !text;
-  connection.dataset.state = state;
-  connection.textContent = text;
-};
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 if (byId('preload')) {
@@ -97,173 +91,67 @@ if (byId('preload')) {
   syncPrep();
 }
 
-if (byId('pin-gate')) {
-  const gate = byId('pin-gate'), pin = byId('pin'), board = byId('board');
-  const summary = byId('board-summary'), error = byId('pin-error'), list = byId('race-results');
-  const data = window.raceData;
-  const clock = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const fullDate = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short',timeStyle:'short'});
-  const day = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short'});
-  const collator = new Intl.Collator('he',{numeric:true});
-  const staff = byId('staff');
+const staff = byId('staff');
+if (staff) {
   byId('staff-link').addEventListener('click', () => { staff.open = true; });
   if (location.hash === '#staff-entry' || location.hash === '#board-heading') staff.open = true;
-  let unlocked = false, inFlight, lastUpdated;
-  const el = (tag, text, className) => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-  const message = value => { if (summary.textContent !== value) summary.textContent = value; };
-  const isOnline = () => navigator.onLine;
-  const netState = () => {
-    byId('refresh').disabled = !isOnline();
-    if (!unlocked) setStatus('', '');
-  };
-  const parseRows = records => {
-    const teams = new Map();
-    for (const row of records) {
-      const station = Number(row.station), time = new Date(row.completed_at);
-      if (typeof row.team_name !== 'string' || !Number.isInteger(station) || station < 1 || station > stationLinks.length || !row.completed_at || !Number.isFinite(+time)) continue;
-      const team = row.team_name.trim() || 'קבוצה';
-      if (!teams.has(team)) teams.set(team, new Map());
-      const stations = teams.get(team);
-      if (!stations.has(station) || time < stations.get(station)) stations.set(station, time);
-    }
-    return Array.from(teams.entries()).sort(([nameA, a], [nameB, b]) => b.size - a.size || collator.compare(nameA, nameB));
-  };
-  const draw = records => {
-    const teams = parseRows(records);
-    const fragment = document.createDocumentFragment();
-    const today = day.format(new Date());
-    for (const [team, stations] of teams) {
-      const card = el('li', null, 'team');
-      const title = el('h3');
-      title.append(el('bdi', team));
-      card.append(title,el('p',`${stations.size} מתוך ${stationLinks.length} הושלמו`,'soft'));
-      const rows = el('ul');
-      for (const [index, link] of stationLinks.entries()) {
-        const completedAt = stations.get(index + 1);
-        const item = el('li',null,`tone-${index+1}`);
-        item.append(el('span',link.textContent));
-        if (completedAt) {
-          const date = fullDate.format(completedAt);
-          const visible = day.format(completedAt) === today ? clock.format(completedAt) : date;
-          const time = el('time',visible);
-          time.dateTime = completedAt.toISOString();
-          time.title = date;
-          time.setAttribute('aria-label', date);
-          const completion = el('span', 'הושלמה', 'complete');
-          completion.append(time);
-          item.append(completion);
-        } else item.append(el('span','טרם הושלמה','state'));
-        rows.append(item);
-      }
-      card.append(rows);
-      fragment.append(card);
-    }
-    list.replaceChildren(fragment);
-    return teams.length;
-  };
-  const fetchRows = async signal => {
-    const entries = [];
-    let cursor = 0;
-    for (let page = 0; page < 25; page += 1) {
-      const search = new URL('rest/v1/race_progress', data.projectUrl);
-      search.search = new URLSearchParams({select:'id,team_name,station,completed_at',order:'id.asc',id:`gt.${cursor}`,limit:'500'});
-      const headers = {apikey:data.key};
-      if (data.token) headers.Authorization = `Bearer ${data.token}`;
-      const response = await fetch(search,{headers,cache:'no-store',signal});
-      if (!response.ok) throw new Error('Data unavailable');
-      const result = await response.json();
-      if (!Array.isArray(result)) throw new Error('Invalid data');
-      entries.push(...result);
-      if (result.length < 500) return entries;
-      const next = Number(result.at(-1)?.id);
-      if (!Number.isSafeInteger(next) || next <= cursor) throw new Error('Invalid cursor');
-      cursor = next;
-    }
-    throw new Error('Incomplete result');
-  };
-  const refresh = async () => {
-    if (!unlocked || inFlight) return;
-    netState();
-    if (!isOnline()) {
-      list.replaceChildren();
-      lastUpdated = null;
-      setStatus('unavailable','אין עדכון כרגע');
-      message('הלוח אינו זמין כרגע.');
-      return;
-    }
-    if (!data?.projectUrl || !data?.key) {
-      setStatus('unavailable','נתוני המרוץ לא זמינים');
-      message('הקישורים לתחנות זמינים גם בלי הלוח. התקדמות קבוצות עדיין לא זמינה כאן.');
-      return;
-    }
-    const controller = new AbortController();
-    inFlight = controller;
-    if (!lastUpdated) message('טוענת את מצב המרוץ…');
-    const timer = setTimeout(() => controller.abort(),10000);
-    try {
-      const entries = await fetchRows(controller.signal);
-      if (!unlocked || inFlight !== controller || !isOnline()) return;
-      const count = draw(entries);
-      lastUpdated = new Date();
-      setStatus('online','מתעדכן אוטומטית');
-      message((count ? `קבוצות שדיווחו: ${count}.` : 'עדיין לא התקבלו דיווחי סיום.') + ` עדכון אחרון: ${clock.format(lastUpdated)}.`);
-    } catch {
-      if (!unlocked || inFlight !== controller) return;
-      if (!isOnline()) { netState(); return; }
-      setStatus('unavailable','אין עדכון כרגע');
-      const last = lastUpdated ? `מוצג העדכון מ-${clock.format(lastUpdated)}.` : '';
-      message(`לא התקבל עדכון מהשרת. ${last} הלוח ינסה שוב.`);
-    } finally {
-      clearTimeout(timer);
-      if (inFlight === controller) inFlight = null;
-    }
-  };
-  gate.addEventListener('submit',event => {
-    event.preventDefault();
-    if (pin.value !== '2912') {
-      error.hidden = false;
-      pin.setAttribute('aria-invalid','true');
-      pin.select();
-      return;
-    }
-    unlocked = true;
-    pin.value = '';
-    error.hidden = true;
-    pin.removeAttribute('aria-invalid');
-    gate.hidden = true;
-    board.hidden = false;
-    byId('board-heading').focus();
-    refresh();
-  });
-  pin.addEventListener('input', () => { error.hidden = true; pin.removeAttribute('aria-invalid'); });
-  byId('refresh').addEventListener('click',refresh);
-  const lockBoard = (focusPin = false) => {
-    unlocked = false;
-    inFlight?.abort();
-    inFlight = null;
-    list.replaceChildren();
-    lastUpdated = null;
-    board.hidden = true;
-    gate.hidden = false;
-    message('');
-    netState();
-    if (focusPin) pin.focus();
-  };
-  byId('lock').addEventListener('click', () => lockBoard(true));
-  staff.addEventListener('toggle', () => { if (!staff.open && unlocked) lockBoard(); });
-  window.addEventListener('online', () => {netState(); refresh();});
-  window.addEventListener('offline', () => {
-    inFlight?.abort();
-    inFlight = null;
-    netState();
-    refresh();
-  });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
-  netState();
 }
+
+const finish = byId('race-finish');
+if (finish) {
+  const replay = byId('finish-again');
+  const reopen = byId('reopen-finish');
+  const word = byId('finish-word');
+  const confetti = byId('finish-confetti');
+  const header = byId('finish-title');
+  const key = /^nitzanim_v1_station0[1-6]_complete$/;
+  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let shown = location.hash === '#stations-heading';
+  const finished = () => {
+    try {
+      return Array.from({length: 6}, (_, i) => i + 1).every(i =>
+        ['true', '1'].includes(localStorage.getItem(`nitzanim_v1_station0${i}_complete`)));
+    } catch { return false; }
+  };
+  const openFinish = () => {
+    if (!finished() || finish.open || typeof finish.showModal !== 'function') return;
+    shown = true;
+    // Assemble the stations' existing letters in route order, only when all six are saved.
+    word.textContent = String.fromCodePoint(0x05e0, 0x05d9, 0x05e6, 0x05e0, 0x05d9, 0x05dd);
+    if (!prefersReducedMotion.matches) {
+      confetti.replaceChildren(...Array.from({length: 22}, (_, i) => {
+        const piece = document.createElement('i');
+        piece.style.setProperty('--x', `${(i * 37 + 9) % 100}%`);
+        piece.style.setProperty('--turn', `${(i * 41) % 360}deg`);
+        piece.style.setProperty('--delay', `${(i % 7) * .09}s`);
+        piece.style.setProperty('--color', ['#a5e5ff','#bb9bff','#ff9abc','#ffd480'][i % 4]);
+        return piece;
+      }));
+    }
+    finish.showModal();
+    header.focus();
+  };
+  const sync = () => {
+    const complete = finished();
+    replay.hidden = !complete;
+    if (!complete) {
+      if (finish.open) finish.close();
+      shown = false;
+      return;
+    }
+    if (!shown && !document.hidden) openFinish();
+  };
+  byId('finish-close').addEventListener('click', () => finish.close());
+  finish.addEventListener('close', () => {
+    word.replaceChildren();
+    confetti.replaceChildren();
+    if (!replay.hidden) reopen.focus();
+  });
+  reopen.addEventListener('click', openFinish);
+  window.addEventListener('storage', event => { if (event.key === null || key.test(event.key)) sync(); });
+  window.addEventListener('pageshow', sync);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+}
+
+byId('print-qr')?.addEventListener('click', () => window.print());

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f2ff">
+  <title>משוב קצר | מרוץ יום הנערה</title>
+  <link rel="stylesheet" href="./hub.css">
+  <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <script src="./hub-data.js" defer></script>
+  <script src="./feedback.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="wrap page-nav"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./#stations-heading">למפת המרוץ</a></header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="hero subhero" aria-labelledby="feedback-heading">
+    <div><p class="kicker">מרוץ יום הנערה</p><h1 id="feedback-heading">איך היה לכן?</h1><p>שלוש שאלות קצרות שיעזרו לנו לשפר את המרוץ הבא. המשוב אנונימי ולגמרי לבחירתכן.</p></div>
+  </section>
+  <section class="panel feedback-panel" aria-labelledby="form-heading">
+    <h2 id="form-heading">משוב קצר</h2>
+    <p id="feedback-ok" class="feedback-ok" role="status" tabindex="-1" hidden>תודה! המשוב שלכן נשמר.</p>
+    <form class="feedback-form" id="feedback-form" hidden>
+      <fieldset class="feedback-field">
+        <legend>כמה נהניתן מהמרוץ?</legend>
+        <div class="feedback-scale" aria-hidden="true"><span>בכלל לא</span><span>מאוד</span></div>
+        <div class="ratings"><label><input type="radio" name="enjoyment" value="1" required><span>1</span></label><label><input type="radio" name="enjoyment" value="2" required><span>2</span></label><label><input type="radio" name="enjoyment" value="3" required><span>3</span></label><label><input type="radio" name="enjoyment" value="4" required><span>4</span></label><label><input type="radio" name="enjoyment" value="5" required><span>5</span></label></div>
+      </fieldset>
+      <fieldset class="feedback-field">
+        <legend>עד כמה הרגשתן שעבדתן יחד?</legend>
+        <div class="feedback-scale" aria-hidden="true"><span>בכלל לא</span><span>מאוד</span></div>
+        <div class="ratings"><label><input type="radio" name="teamwork" value="1" required><span>1</span></label><label><input type="radio" name="teamwork" value="2" required><span>2</span></label><label><input type="radio" name="teamwork" value="3" required><span>3</span></label><label><input type="radio" name="teamwork" value="4" required><span>4</span></label><label><input type="radio" name="teamwork" value="5" required><span>5</span></label></div>
+      </fieldset>
+      <div class="feedback-field">
+        <label for="favorite">איזו תחנה הכי אהבתן?</label>
+        <select id="favorite" name="favorite_station" required>
+          <option value="" selected disabled>בחרו תחנה</option>
+          <option value="1">כספת ניצנים</option>
+          <option value="2">קליק קבוצתי</option>
+          <option value="3">מכבש המניפסטים</option>
+          <option value="4">קיר הקולות</option>
+          <option value="5">מעגל האמון והקול</option>
+          <option value="6">מעבדת Python</option>
+          <option value="0">אין לנו תחנה מועדפת</option>
+        </select>
+      </div>
+      <button type="submit" class="btn" id="feedback-submit">שלחו משוב</button>
+      <p class="error" id="feedback-error" role="alert" hidden></p>
+    </form>
+    <noscript><p class="error">כדי למלא משוב, הפעילו JavaScript בדפדפן.</p></noscript>
+  </section>
+</main>
+<footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>
