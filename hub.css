@@ -51,7 +51,7 @@ button{cursor:pointer}button:disabled{cursor:wait}
 header.wrap{display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding-block:.62rem}
 header a{min-height:44px;display:inline-flex;align-items:center;font-weight:800}
 .wordmark{gap:.48rem;text-decoration:none;color:var(--navy);font:400 1.24rem/1.1 'Secular One',Arial,sans-serif}
-.mark{width:.9rem;height:.9rem;background:var(--lavender);transform:rotate(45deg);border:2px solid var(--deep)}
+.official-logo{display:block;width:clamp(7.25rem,29vw,9rem);height:auto;box-sizing:content-box;padding:.38rem .5rem;background:#003061;border-radius:.35rem}
 h1,h2{font:400 2rem/1.12 'Secular One',Arial,sans-serif;margin:0}
 p{margin:.35rem 0 0}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(132deg,#392075 0%,#5631a4 66%,#714bc5 100%);color:white;padding:clamp(2rem,5vw,4.1rem);min-height:20rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.67fr);align-items:center;gap:1rem;border:1px solid var(--deep);box-shadow:0 13px 32px #42237923}
@@ -261,3 +261,8 @@ body:has(.finish-dialog[open]){overflow:hidden}
   .race-table .cell-label{display:block;font-size:.84rem;color:var(--muted);font-weight:650;line-height:1.2;margin-block-end:.2rem}
   .race-table td time{display:inline-block}
 }
+
+.participant-stations .station-label{display:flex;align-items:center;gap:.5rem;padding:.64rem .65rem .2rem;font-weight:800;overflow-wrap:anywhere}
+.participant-stations .station[data-done]{border-color:#317068}
+.participant-stations .state[data-state=ready]{color:#174e4c}
+#race-map-progress{font-weight:750}

@@ -12,53 +12,30 @@
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
-<header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a id="staff-link" href="#staff-entry">למדריכות</a></header>
+<header class="wrap"><a class="wordmark" href="./"><img class="official-logo" src="./nitzanim-official.png" width="900" height="236" alt="ניצנים"></a><a id="staff-link" href="#staff-entry">למדריכות</a></header>
 <main class="wrap" id="main" tabindex="-1">
   <section class="hero hero-compact" aria-labelledby="page-heading">
     <div>
       <p class="kicker">ניצנים</p><h1 id="page-heading">מרוץ <span class="pop">יום הנערה</span></h1>
-      <a class="btn start-race" href="../nitzanim-race-01-sync-vault/">לתחנה 01: כספת ניצנים <span aria-hidden="true">←</span></a>
-    </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 350 285" width="350" height="285" focusable="false">
-        <defs><pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#efe5ff" fill-opacity=".42"/></pattern></defs>
-        <rect x="39" y="34" width="233" height="213" fill="url(#dot-grid)"/>
-        <path d="M27 218V52H227v191H49" fill="none" stroke="#dcccff" stroke-opacity=".55"/>
-        <path d="M41 228V39H241v190H62" fill="none" stroke="#dcccff" stroke-opacity=".45"/>
-        <path d="m89 188 110-91 73 110Z" fill="none" stroke="#dbc8ff" stroke-width="3"/>
-        <path d="m109 68 90 29" fill="none" stroke="#de5266" stroke-width="18" stroke-linecap="round"/>
-        <path d="m109 68 162 139" fill="none" stroke="#142655" stroke-width="18" stroke-linecap="round"/>
-        <path d="m89 188 110-91" fill="none" stroke="#a5e5ff" stroke-width="14" stroke-linecap="round"/>
-        <path d="m89 188 182 19" fill="none" stroke="#25a8eb" stroke-width="16" stroke-linecap="round"/>
-        <path d="M285 56v34m-17-17h34M62 106v20m-10-10h20M307 166v20m-10-10h20" fill="none" stroke="#b5ebff" stroke-width="3" stroke-linecap="round"/>
-      </svg>
+      <a class="btn start-race" href="#stations-heading">למפת המרוץ <span aria-hidden="true">←</span></a>
     </div>
   </section>
-  <section class="panel registration" id="team-registration" aria-labelledby="team-heading" hidden>
-    <div>
-      <h2 id="team-heading">הקבוצה שלכן</h2>
-      <p class="soft" id="team-help">כדי להשתתף בדירוג, הירשמו לפני התחנה הראשונה. בחרו כינוי ייחודי, בלי שמות אישיים. הזמן מתחיל בהרשמה.</p>
-    </div>
-    <form id="team-form" novalidate>
-      <label for="team-name">כינוי הקבוצה</label>
-      <div class="team-controls">
-        <input id="team-name" dir="auto" maxlength="40" autocomplete="off" enterkeyhint="go" aria-describedby="team-help team-status" required>
-        <button class="btn" type="submit">הירשמו למרוץ</button>
-      </div>
-    </form>
-    <p id="team-status" role="status" class="soft"></p>
+  <section class="panel registration" id="team-registration" aria-labelledby="team-heading">
+    <div><h2 id="team-heading">איך מתחילות?</h2>
+    <p class="soft" id="team-help">סרקו את הקוד בתחנה הפיזית שאליה הגעתן. בכל תחנה אפשר להתחיל: בחרו כינוי והירשמו לדירוג לפני המשימה. הזמן יתחיל בתחנה, לא במפה.</p></div>
   </section>
-  <noscript><p class="panel">כדי שמסך הסיום ייפתח, הפעילו JavaScript. קישורי התחנות זמינים בכל מצב.</p></noscript>
+  <noscript><p class="panel">כדי שמסך הסיום ייפתח, הפעילו JavaScript. אפשר לסרוק קוד בכל תחנה.</p></noscript>
   <section class="panel" aria-labelledby="stations-heading">
     <h2 id="stations-heading">כל התחנות</h2>
-    <p class="soft">המדריכה אמרה לכן להתחיל בתחנה אחרת? לחצו על המספר שלה כאן. בסוף המרוץ חזרו למפה במכשיר שבו השתמשתן.</p>
-    <ol class="stations" role="list">
-      <li class="station"><a href="../nitzanim-race-01-sync-vault/" aria-label="תחנה 01: כספת ניצנים"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a></li>
-      <li class="station"><a href="../nitzanim-race-02-group-photo/" aria-label="תחנה 02: קליק קבוצתי"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a></li>
-      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/" aria-label="תחנה 03: מכבש המניפסטים"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</a></li>
-      <li class="station"><a href="../nitzanim-race-04-external-wall/" aria-label="תחנה 04: קיר הקולות"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</a></li>
-      <li class="station"><a href="../nitzanim-race-05-social-circle/" aria-label="תחנה 05: מעגל האמון והקול"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a></li>
-      <li class="station"><a href="../nitzanim-race-06-python-lab/" aria-label="תחנה 06: מעבדת Python"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a></li>
+    <p class="soft">אין סדר קבוע. סרקו את הקוד בתחנה שאליה הגעתן, ובכל פעם עברו לתחנה שעוד לא השלמתן. השתמשו באותו טלפון ודפדפן כדי לשמור על ההתקדמות.</p>
+    <p id="race-map-progress" role="status"></p>
+    <ol class="stations participant-stations" role="list">
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="03"></span>מכבש המניפסטים</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="04"></span>קיר הקולות</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</span><small data-race-station-status class="state"></small></li>
     </ol>
   </section>
   <section class="panel finish-again" id="finish-again" hidden>

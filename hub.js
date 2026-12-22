@@ -111,82 +111,28 @@ if (finish) {
     setTimeout(() => hero.classList.remove('first-visit'), 850);
   }
 
-  const registration = byId('team-registration'), form = byId('team-form');
-  const input = byId('team-name'), status = byId('team-status'), help = byId('team-help');
-  const submit = form.querySelector('button'), start = document.querySelector('.hero .start-race');
-  const firstStop = start.getAttribute('href');
-  const firstLabel = start.firstChild;
-  const name = () => (read('team_name') || '').trim();
-  const registered = () => name() && name() === read('hub_registered_team');
-  const begun = () => track.some(completeStation);
-  const updateRegistration = () => {
-    registration.hidden = false;
-    const racing = registered(), alreadyBegun = begun();
-    form.hidden = Boolean(racing || alreadyBegun);
-    start.href = form.hidden ? firstStop : '#team-registration';
-    firstLabel.textContent = form.hidden ? 'לתחנה 01: כספת ניצנים ' : 'להרשמה ולזינוק ';
-    if (racing) {
-      const nickname = document.createElement('bdi');
-      nickname.textContent = name();
-      help.replaceChildren('נרשמתן בשם ', nickname, '. המשיכו במכשיר ובדפדפן האלה כדי לשמור על ההתקדמות שלכן.');
-    } else if (alreadyBegun) {
-      help.textContent = 'כבר התחלתן את המרוץ. עברו לתחנה הבאה במכשיר הזה. התוצאות שלכן יופיעו ללא דירוג.';
-    } else if (!input.value && name()) input.value = name().slice(0, 40);
+  const help = byId('team-help');
+  const defaultHelp = help.textContent;
+  const badges = Array.from(document.querySelectorAll('[data-race-station-status]'));
+  const progressLabel = byId('race-map-progress');
+  const updateMap = () => {
+    const nickname = (read('team_name') || '').trim();
+    const started = Number(read('start_time'));
+    if (nickname && nickname === read('hub_registered_team') && Number.isFinite(started) && started > 0) {
+      const text = document.createElement('bdi');
+      text.textContent = nickname;
+      help.replaceChildren('נרשמתן בשם ', text, '. המשיכו באותו טלפון ובאותו דפדפן כדי לשמור על ההתקדמות.');
+    } else help.textContent = defaultHelp;
+    const completed = track.map(completeStation);
+    badges.forEach((badge, i) => {
+      const done = completed[i];
+      badge.textContent = done ? 'הושלמה' : 'טרם הושלמה';
+      badge.dataset.state = done ? 'ready' : 'waiting';
+      badge.closest('li').toggleAttribute('data-done', done);
+    });
+    progressLabel.textContent = `השלמתן ${completed.filter(Boolean).length} מתוך ${track.length} תחנות במכשיר הזה.`;
   };
-  start.addEventListener('click', () => { if (!form.hidden) input.focus({preventScroll:true}); });
-  const showStatus = (text, error=false) => {
-    status.textContent = text;
-    status.classList.toggle('error', error);
-  };
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submit.disabled || registered() || begun()) return;
-    const nickname = input.value.normalize('NFC').trim().replace(/\s+/gu, ' ');
-    const size = Array.from(nickname).length;
-    if (size < 2 || size > 40 || nickname === 'קבוצה' || /[\p{Cc}\p{Cf}]/u.test(nickname)) {
-      input.setAttribute('aria-invalid', 'true');
-      showStatus('בחרו כינוי ייחודי באורך 2 עד 40 תווים.', true);
-      input.focus();
-      return;
-    }
-    input.removeAttribute('aria-invalid');
-    if (!write('hub_storage_check','1')) {
-      showStatus('הדפדפן לא מאפשר לשמור את הרישום. נסו בדפדפן אחר.', true);
-      return;
-    }
-    submit.disabled = input.readOnly = true;
-    showStatus('שומרות את הכינוי…');
-    try {
-      const {projectUrl, key} = window.raceData || {};
-      const endpoint = new URL('rest/v1/race_teams', projectUrl);
-      endpoint.searchParams.set('select', 'team_name,started_at');
-      const response = await fetch(endpoint, {
-        method:'POST', headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=representation'},
-        body:JSON.stringify({team_name:nickname}), signal:AbortSignal.timeout(8000)
-      });
-      if (response.status === 409) {
-        input.setAttribute('aria-invalid', 'true');
-        showStatus('הכינוי הזה כבר תפוס. נסו כינוי אחר.', true);
-        input.focus();
-        return;
-      }
-      if (!response.ok) throw new Error('Unconfirmed registration');
-      const [saved] = await response.json();
-      const time = Date.parse(saved?.started_at);
-      if (saved?.team_name !== nickname || !Number.isFinite(time)) throw new Error('Invalid registration response');
-      if (!write('team_name',nickname) || !write('start_time',String(time)) || !write('hub_registered_team',nickname)) {
-        showStatus('הכינוי נרשם, אבל לא נשמר במכשיר הזה. פנו למדריכה.', true);
-        return;
-      }
-      showStatus('נרשמתן! לחצו על התחנה שלכן כדי להתחיל.');
-      updateRegistration();
-      start.focus();
-    } catch {
-      showStatus('לא קיבלנו אישור רישום. נסו שוב, או התחילו מהקישורים לתחנות בלי דירוג.', true);
-    } finally { submit.disabled = input.readOnly = false; }
-  });
-  input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
-  updateRegistration();
+  updateMap();
   const replay = byId('finish-again');
   const reopen = byId('reopen-finish');
   const word = byId('finish-word');
@@ -198,7 +144,7 @@ if (finish) {
   const openFinish = () => {
     if (!finished() || finish.open || typeof finish.showModal !== 'function') return;
     shown = true;
-    // Assemble the stations' existing letters in route order, only when all six are saved.
+    // Assemble the stations' existing letters by printed station number, only when all six are saved.
     word.textContent = String.fromCodePoint(0x05e0, 0x05d9, 0x05e6, 0x05e0, 0x05d9, 0x05dd);
     if (!motion.matches) {
       confetti.replaceChildren(...Array.from({length: 22}, (_, i) => {
@@ -232,12 +178,12 @@ if (finish) {
   });
   reopen.addEventListener('click', openFinish);
   window.addEventListener('storage', event => {
-    if (event.key === null || key.test(event.key) || event.key === prefix + 'hub_registered_team') {
-      updateRegistration();
+    if (event.key === null || key.test(event.key) || ['hub_registered_team','team_name','start_time'].some(field => event.key === prefix + field)) {
+      updateMap();
       sync();
     }
   });
-  window.addEventListener('pageshow', () => { updateRegistration(); sync(); });
+  window.addEventListener('pageshow', () => { updateMap(); sync(); });
   document.addEventListener('visibilitychange', sync);
   sync();
 }
