@@ -34,22 +34,22 @@
   <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
   <nav class="prep-steps" aria-label="שלבי ההכנה">
     <ol role="list">
-      <li><a href="#load-step"><span class="step-number" aria-hidden="true">1</span><b>טעני עם <bdi>Wi-Fi</bdi></b></a></li>
-      <li><a href="#airplane-step"><span class="step-number" aria-hidden="true">2</span><b>בדקי במצב טיסה</b></a></li>
+      <li><a href="#load-step"><span class="step-number" aria-hidden="true">1</span><b>טעני את התחנות</b></a></li>
+      <li><a href="#check-step"><span class="step-number" aria-hidden="true">2</span><b>בדקי את התחנות</b></a></li>
       <li><a href="#backup-step"><span class="step-number" aria-hidden="true">3</span><b>הכיני גיבוי</b></a></li>
     </ol>
   </nav>
   <section class="panel" aria-labelledby="load-step">
-    <div class="panel-head"><h2 id="load-step" tabindex="-1">1. טעני עם <bdi>Wi-Fi</bdi></h2><span class="status" id="connection">נדרש חיבור לטעינה</span></div>
-    <p class="soft">פתחי את הדף בדפדפן הרגיל בכל טלפון שישמש במרוץ, לא בגלישה פרטית. לחצי על ״טען הכול״ והשאירי את הדף פתוח עד סיום הטעינה.</p>
+    <div class="panel-head"><h2 id="load-step" tabindex="-1">1. טעני את התחנות</h2></div>
+    <p class="soft">פתחי את הדף בכל טלפון שישמש במרוץ. לחצי על ״טען הכול״ והשאירי את הדף פתוח עד סיום הטעינה.</p>
     <div class="actions"><button id="preload" class="btn" type="button">טען הכול</button><button id="stop-preload" class="btn ghost" type="button" hidden>עצרי טעינה</button></div>
     <progress id="progress" max="6" value="0" aria-label="התקדמות טעינת התחנות"></progress>
     <p id="prep-status" class="soft" role="status">טרם התחילה טעינה.</p>
-    <p class="soft">אם תחנה לא נטענה, פתחי אותה ידנית. אם תרצי להשתמש במודל המקומי בתחנה 03, הפעילי אותו בנפרד בזמן שיש חיבור והמתיני להורדה.</p>
+    <p class="soft">אם תחנה לא נטענה, פתחי אותה ידנית. אם תרצי להשתמש במודל המקומי בתחנה 03, הפעילי אותו בנפרד והמתיני להורדה.</p>
   </section>
-  <section class="panel" aria-labelledby="airplane-step">
-    <h2 id="airplane-step" tabindex="-1">2. בדקי במצב טיסה</h2>
-    <p class="soft">אחרי הטעינה, הפעילי מצב טיסה וכבי גם <bdi>Wi-Fi</bdi> אם הוא עדיין פעיל. פתחי את כל שש התחנות ובדקי שהמשימה עולה. ״מוכנה לבדיקה״ אומר שהטעינה הסתיימה, לא שבדיקת מצב הטיסה כבר בוצעה.</p>
+  <section class="panel" aria-labelledby="check-step">
+    <h2 id="check-step" tabindex="-1">2. בדקי את התחנות</h2>
+    <p class="soft">אחרי הטעינה, פתחי את כל שש התחנות ובדקי שמסך הפתיחה של כל משימה עולה.</p>
     <ol class="stations" role="list">
       <li class="station"><a href="../nitzanim-race-01-sync-vault/" aria-label="תחנה 01: כספת ניצנים" aria-describedby="state-01"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a><span class="state" id="state-01">ממתינה</span></li>
       <li class="station"><a href="../nitzanim-race-02-group-photo/" aria-label="תחנה 02: קליק קבוצתי" aria-describedby="state-02"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a><span class="state" id="state-02">ממתינה</span></li>
@@ -61,9 +61,8 @@
   </section>
   <section class="panel" aria-labelledby="backup-step">
     <h2 id="backup-step" tabindex="-1">3. הכיני גיבוי</h2>
-    <p class="soft">הכיני מראש עותק מודפס של גרסת הנייר בתחנות. אם תחנה לא נפתחת בשטח, השתמשי בעותק שלה והעבירי את הקבוצה הלאה לפי הוראות התחנה.</p>
-    <p class="soft">לוח מצב המרוץ והקיר המשותף דורשים אינטרנט. בלי אינטרנט, הכיני פתקים וכרטיסי מעבר לעמדת המדריכה.</p>
-    <a class="btn ghost prep-link" href="#airplane-step">לקישורי התחנות</a>
+    <p class="soft">הכיני מראש עותקים מודפסים של גרסאות הנייר. אם קבוצה עובדת עם גרסת הנייר, העבירי אותה הלאה לפי הוראות התחנה.</p>
+    <a class="btn ghost prep-link" href="#check-step">לקישורי התחנות</a>
   </section>
 </main>
 <footer class="wrap">ניצנים · מרוץ יום הנערה</footer>

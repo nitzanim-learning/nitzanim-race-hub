@@ -3,6 +3,7 @@ const byId = id => document.getElementById(id);
 const stationLinks = Array.from(document.querySelectorAll('.stations a'));
 const connection = byId('connection');
 const setStatus = (state, text) => {
+  connection.hidden = !text;
   connection.dataset.state = state;
   connection.textContent = text;
 };
@@ -14,7 +15,6 @@ if (byId('preload')) {
   const states = stationLinks.map(link => link.parentElement.querySelector('.state'));
   let active = null;
   const syncPrep = () => {
-    setStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine ? 'טעינה מקוונת' : 'אין חיבור לאינטרנט');
     button.disabled = Boolean(active) || !navigator.onLine;
     stop.hidden = !active;
     if (!navigator.onLine) active?.abort();
@@ -87,7 +87,7 @@ if (byId('preload')) {
       }
       if (!signal.aborted) progress.value = index + 1;
     }
-    status.textContent = `${ready} מתוך ${stationLinks.length} תחנות מוכנות לבדיקה. ` + (signal.aborted ? 'הטעינה הופסקה.' : ready === stationLinks.length ? 'עכשיו הפעילי מצב טיסה ופתחי את התחנות מהקישורים.' : 'פתחי ידנית את התחנות שלא אומתו ובדקי שוב.');
+    status.textContent = `${ready} מתוך ${stationLinks.length} תחנות מוכנות לבדיקה. ` + (signal.aborted ? 'הטעינה הופסקה.' : ready === stationLinks.length ? 'עכשיו פתחי את התחנות מהקישורים.' : 'פתחי ידנית את התחנות שלא אומתו ובדקי שוב.');
     active = null;
     syncPrep();
     button.focus();
@@ -100,7 +100,7 @@ if (byId('preload')) {
 if (byId('pin-gate')) {
   const gate = byId('pin-gate'), pin = byId('pin'), board = byId('board');
   const summary = byId('board-summary'), error = byId('pin-error'), list = byId('race-results');
-  const offlineNote = byId('offline-note'), data = window.raceData;
+  const data = window.raceData;
   const clock = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const fullDate = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short',timeStyle:'short'});
   const day = new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',dateStyle:'short'});
@@ -118,10 +118,8 @@ if (byId('pin-gate')) {
   const message = value => { if (summary.textContent !== value) summary.textContent = value; };
   const isOnline = () => navigator.onLine;
   const netState = () => {
-    offlineNote.hidden = unlocked || isOnline();
     byId('refresh').disabled = !isOnline();
-    if (!isOnline()) setStatus('offline','אין חיבור לאינטרנט');
-    else setStatus('online','מקוון בלבד');
+    if (!unlocked) setStatus('', '');
   };
   const parseRows = records => {
     const teams = new Map();
@@ -194,11 +192,12 @@ if (byId('pin-gate')) {
     if (!isOnline()) {
       list.replaceChildren();
       lastUpdated = null;
-      message('אין חיבור. הלוח יתעדכן שוב כשהאינטרנט יחזור.');
+      setStatus('unavailable','אין עדכון כרגע');
+      message('הלוח אינו זמין כרגע.');
       return;
     }
     if (!data?.projectUrl || !data?.key) {
-      setStatus('unavailable','הלוח אינו מחובר לנתוני המרוץ');
+      setStatus('unavailable','נתוני המרוץ לא זמינים');
       message('הקישורים לתחנות זמינים גם בלי הלוח. התקדמות קבוצות עדיין לא זמינה כאן.');
       return;
     }
@@ -211,7 +210,7 @@ if (byId('pin-gate')) {
       if (!unlocked || inFlight !== controller || !isOnline()) return;
       const count = draw(entries);
       lastUpdated = new Date();
-      setStatus('online','מקוון · מתעדכן אוטומטית');
+      setStatus('online','מתעדכן אוטומטית');
       message((count ? `קבוצות שדיווחו: ${count}.` : 'עדיין לא התקבלו דיווחי סיום.') + ` עדכון אחרון: ${clock.format(lastUpdated)}.`);
     } catch {
       if (!unlocked || inFlight !== controller) return;
