@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f2ff">
+<meta name="robots" content="noindex, nofollow">
+<title>מדריך למדריכות | מרוץ יום הנערה · ניצנים</title>
+<link rel="stylesheet" href="./hub.css">
+<link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+<style>
+.guide-hero{min-height:0;grid-template-columns:minmax(0,1fr);padding:clamp(1.7rem,4vw,3.15rem)}
+.guide-hero h1{font-size:clamp(2rem,5.25vw,4.25rem);letter-spacing:-.035em;line-height:1.06}
+.guide-hero p:not(.kicker){margin-block-start:.6rem;max-width:52ch}
+.gate-shell{max-inline-size:45rem;margin:clamp(1rem,6vh,4.5rem) auto 2rem}
+.gate-shell .panel{margin-block-start:0;border-block-start-color:#8dd1f3}
+.gate-shell #pin{width:9rem;direction:ltr;letter-spacing:.32em}
+.guide-nav h2{font-size:1.35rem}
+.guide-nav .stations{margin-block-start:.6rem}
+.guide-card{border-block-start-color:var(--route,var(--lavender));scroll-margin-block-start:.65rem}
+.guide-card h2{font-size:clamp(1.4rem,3vw,2.05rem);display:flex;align-items:center;gap:.65rem}
+.station-badge{background:#efe8ff;border:1px solid #dac7ff;min-inline-size:2.55rem;padding:.36rem .35rem;text-align:center;color:var(--deep);font:800 1rem/1.35 Assistant,Arial,sans-serif;align-self:flex-start}
+.guide-card .panel-head{align-items:center}
+.go-station{display:inline-flex;align-items:center;min-block-size:44px;font-weight:800}
+.guide-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(.8rem,2.6vw,1.6rem);margin-block-start:.85rem}
+.guide-grid h3{margin:0 0 .3rem;font:400 1.1rem/1.3 'Secular One',Arial,sans-serif;color:var(--navy)}
+.guide-grid ol{margin:0;padding-inline-start:1.5rem}
+.guide-grid li+li{margin-block-start:.3rem}
+.guide-grid li::marker{font-weight:800;color:var(--deep)}
+.facilitator-note{padding:.8rem;background:#f4efff;border-inline-start:3px solid var(--route,var(--lavender));align-self:start}
+.facilitator-note p+p{margin-block-start:.6rem}
+.return-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;margin:1.2rem 0 2.15rem}
+@media(max-width:700px){.guide-grid{grid-template-columns:minmax(0,1fr)}.guide-card .panel-head{gap:.18rem}.guide-nav .stations{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-nav .station a{font-size:1rem;line-height:1.23;padding:.52rem .43rem;gap:.4rem}.guide-nav .station .number{min-inline-size:1.4rem}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a>
+<a href="./">למפת המרוץ</a>
+</header>
+<main class="wrap" id="main">
+<section id="gate" class="gate-shell" aria-labelledby="gate-heading">
+  <div class="hero guide-hero">
+    <div><p class="kicker">מרוץ יום הנערה</p><h1 id="gate-heading">מדריך למדריכות</h1><p>מה עושות בכל תחנה ואיך עוזרות לקבוצה להמשיך.</p></div>
+  </div>
+  <div class="panel">
+    <form id="gate-form" class="pin-form" autocomplete="off">
+      <label for="pin">קוד כניסה למדריך</label>
+      <div><input id="pin" type="password" inputmode="numeric" maxlength="4" required aria-describedby="pin-error"><button class="btn" type="submit">פתיחת המדריך</button></div>
+      <p id="pin-error" class="error" role="alert"></p>
+    </form>
+    <noscript><p class="error">כדי לפתוח את המדריך, צריך להפעיל JavaScript בדפדפן.</p></noscript>
+  </div>
+</section>
+<div id="guide" hidden></div>
+</main>
+<template id="guide-content">
+  <div id="guide-top" class="hero guide-hero">
+    <div><p class="kicker">מרוץ יום הנערה</p><h1 id="guide-heading" tabindex="-1">מדריך למדריכות</h1><p>בחרי תחנה. בכל אחת תמצאי צעדים לקבוצה, שאלה שאפשר לשאול והנחיה למעבר.</p></div>
+  </div>
+  <nav class="panel guide-nav" aria-labelledby="jump-heading">
+    <h2 id="jump-heading">מעבר מהיר לתחנה</h2>
+    <ol class="stations" role="list">
+      <li class="station"><a href="#station-01"><span class="number" data-number="01" aria-hidden="true"></span>כספת ניצנים</a></li>
+      <li class="station"><a href="#station-02"><span class="number" data-number="02" aria-hidden="true"></span>קליק קבוצתי</a></li>
+      <li class="station"><a href="#station-03"><span class="number" data-number="03" aria-hidden="true"></span>מכבש המניפסטים</a></li>
+      <li class="station"><a href="#station-04"><span class="number" data-number="04" aria-hidden="true"></span>קיר הקולות</a></li>
+      <li class="station"><a href="#station-05"><span class="number" data-number="05" aria-hidden="true"></span>מעגל האמון והקול</a></li>
+      <li class="station"><a href="#station-06"><span class="number" data-number="06" aria-hidden="true"></span>מעבדת Python</a></li>
+    </ol>
+  </nav>
+  <section class="panel guide-card tone-1" id="station-01" aria-labelledby="title-01">
+    <div class="panel-head"><h2 id="title-01"><span class="station-badge">01</span> כספת ניצנים</h2><a class="go-station" href="../nitzanim-race-01-sync-vault/" target="_blank" rel="noopener" aria-label="פתיחת כספת ניצנים בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בטלפון אחד בחרו ״שחקו כאן״ והעבירו אותו בתור. עם שלושה או ארבעה טלפונים, אחת פותחת חדר, האחרות מצטרפות עם קוד החדר, המורכב מארבע אותיות באנגלית, וכל אחת בוחרת מסוף אחר. כשלפחות שלושה מסופים מוכנים, לחצו ״הפעלת הכספת״.</li>
+        <li>כוונו את כל המחוגים לירוק. חכו ארבע שניות כשהכול מכויל.</li>
+        <li>הקריאו את הרמז מכל מסוף וסדרו ארבע ספרות לפי הסימנים. הפעילו ניסיון, השתמשו בשני מתגי המתח והקלידו תוך 12 שניות.</li>
+        <li>התחילו ספירה. כשמופיע ״עכשיו!״ לחצו יחד על הפולס.</li>
+        <li>התחילו בחוליה ״התחלה״, חברו סמלים תואמים והקלידו את הספרות לפי סדר החוליות.</li>
+        <li>בהקשות הקצב הקישו יחד בפעימות 1, 2, 4 ו־5. בפעימה 3 מחכות.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>אם נתקעו, בקשי שכל אחת תקריא את מה שהיא רואה. שאלי: ״מתי היה קשה לסמוך אחת על השנייה, ומה עזר?״</p><p><strong>מעבר:</strong> אם מופיעים קוד מעבר ואות, בקשי לראות את המסך. אם מופיע ״סיימתן את המנעולים״ בלי קוד, פתחי ״למדריכות: אישור מעבר״ והזיני את קוד המדריכה של התחנה. בחרי ״אישור מעבר בפועל״. הזכירי לשמור את האות וללחוץ ״לתחנה הבאה״.</p></div>
+    </div>
+  </section>
+  <section class="panel guide-card tone-2" id="station-02" aria-labelledby="title-02">
+    <div class="panel-head"><h2 id="title-02"><span class="station-badge">02</span> קליק קבוצתי</h2><a class="go-station" href="../nitzanim-race-02-group-photo/" target="_blank" rel="noopener" aria-label="פתיחת קליק קבוצתי בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בחרו אתגר צילום, ואז בחרו אם לצלם פנים או רק ידיים וחפצים. סמנו את בדיקות הבטיחות וההסכמה.</li>
+        <li>צלמו תמונה אחת, או בחרו תמונה מהגלריה. עצבו ממנה שער מגזין. מסגרת, מדבקות וכותרת הן לבחירתכן.</li>
+        <li>הראו את הכרטיס למדריכה. הורידו אותו רק בהסכמת המצולמות והמדריכה. במסך הסיום סמנו ״שמרנו את הכרטיס וקיבלנו אישור מהמדריכה״ ולחצו ״הצגת קוד המעבר״.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>בדקי שכולן מסכימות להופיע, גם בצילום ידיים. מי שלא רוצה יכולה לצלם או לעזור. מצלמות על משטח ישר, בלי טיפוס או הרמה. שאלי: ״איך כל אחת תרמה לסיפור?״</p><p><strong>מעבר:</strong> בקשי לראות את הכרטיס על המסך. אשרי הורדה רק בהסכמת המצולמות; לא צריך לשלוח או להעלות אותו. הזכירי לשמור את האות ולעבור לתחנה 03. לאישור ידני, לחצי על הסמל במשך כשנייה וחצי, הזיני את קוד התחנה ובחרי ״אישור מעבר בפועל״. מצב הדגמה לא מסמן השלמה.</p></div>
+    </div>
+  </section>
+  <section class="panel guide-card tone-3" id="station-03" aria-labelledby="title-03">
+    <div class="panel-head"><h2 id="title-03"><span class="station-badge">03</span> מכבש המניפסטים</h2><a class="go-station" href="../nitzanim-race-03-local-ai-manifesto/" target="_blank" rel="noopener" aria-label="פתיחת מכבש המניפסטים בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בחרו לפחות ערך אחד ולחצו ״צרו מניפסט״. דילמה ורעיון אישי הם רשות.</li>
+        <li>שנו בחירה אחת, למשל מסגנון מעורר השראה לסגנון נועז. לחצו שוב ״צרו מניפסט״ ומצאו משפט אחד שנשמע אחרת בין הגרסאות.</li>
+        <li>ב״פרומפט הפוך״ נחשו סגנון, ערך וקהל ולחצו ״בדקו את הניחוש״. לא חייבים לנחש נכון.</li>
+        <li>בחרו משפט מהכרזה או מהטקסט ודברו עליו. סמנו שקראתן ושוחחתן ולחצו ״שמרו ופתחו את קוד המעבר״.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>בקשי שיקריאו את המשפט הנבחר. שאלי: ״מי יכולה לפעול, ומה אפשר לעשות כבר השבוע?״ אין צורך להפעיל מודל מתקדם או להוריד את הכרזה.</p><p><strong>מעבר:</strong> במסלול הרגיל הקבוצה פותחת את הקוד בעצמה. הזכירי לשמור את האות ולעבור לתחנה 04. אם השלימו בדרך חלופית, למשל על דף, בדקי את הכרזה והשיח, לחצי לחיצה ארוכה על הסמל, פתחי את תפריט המדריכה ובחרי ״אשרו מעבר לקבוצה״. כדי להראות את השלבים בלי לשמור או לסמן השלמה, בחרי ״פתחו מצב הדגמה״.</p></div>
+    </div>
+  </section>
+  <section class="panel guide-card tone-4" id="station-04" aria-labelledby="title-04">
+    <div class="panel-head"><h2 id="title-04"><span class="station-badge">04</span> קיר הקולות</h2><a class="go-station" href="../nitzanim-race-04-external-wall/" target="_blank" rel="noopener" aria-label="פתיחת קיר הקולות בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בחרו דילמה ועמדה ראשונה. קראו את העדכון והחליטו אם לשנות עמדה.</li>
+        <li>בחרו כמה חברות בצוות. כל אחת שולפת תפקיד, אומרת טיעון אחד ומסמנת את ההסכמה שלה. כשכולן מסכימות, נעלו החלטה.</li>
+        <li>בחרו מספר קבוצה ותלו פתק אחד עם ההחלטה והסיבה, בלי שמות או פרטים מזהים.</li>
+        <li>קראו שני פתקים ושוחחו על הקול החסר. סמנו את שלוש הפעולות בצ׳ק-ליסט; פתחו את פתק הרמז, הקלידו את מילת המפתח ולחצו ״בדקו את הרמז״.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>לפני ההתחלה, בדקי שהקיר פתוח והכיני שני פתקי דוגמה. שאלי: ״את מי עוד לא שמענו, ואיך נשמע אותה?״ אם אין שני פתקים בקיר, תני את פתקי הדוגמה. אם אין פתק רמז, תני את מילת המפתח שקיבלת מהמארגנות אחרי שהקבוצה סיימה.</p><p><strong>מעבר:</strong> בדקי את הקוד בכרטיס הסיום, הזכירי לשמור את האות ושלחי לתחנה 05. אם צריך לפתוח מעבר ידנית, לחצי על הסמל במשך כשנייה וחצי. הזיני את קוד המדריכות של התחנה ובחרי ״פתחי את מעבר התחנה״.</p></div>
+    </div>
+  </section>
+  <section class="panel guide-card tone-5" id="station-05" aria-labelledby="title-05">
+    <div class="panel-head"><h2 id="title-05"><span class="station-badge">05</span> מעגל האמון והקול</h2><a class="go-station" href="../nitzanim-race-05-social-circle/" target="_blank" rel="noopener" aria-label="פתיחת מעגל האמון והקול בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בחרו פעילות אחת וחלקו תפקידים: מובילת סבב, מתעדת ושומרת זמן. אפשר לשלב תפקידים.</li>
+        <li>אדריכליות (דף ועט, כ־4 דקות): אחת מתארת תרשים והאחרות מציירות בלי להציץ, בלי לכסות עיניים ובלי לזוז. מעגל ההחלטות (טלפון, כ־3 דקות): שלפו דילמה והציעו פתרון.</li>
+        <li>הפעילו את הטיימר והחליפו תפקידים בסבב השני. באדריכליות, חזרו על ההוראה במילים שלכן והשוו לתרשים. במעגל, קראו את הטוויסט ועדכנו את ההחלטה.</li>
+        <li>פתחו קלף גילוי וכתבו שלוש תובנות שונות בלי שמות. ענו על שאלת הסיום, סמנו את שלושת האישורים ולחצו ״פתיחת קוד מעבר״.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>הזכירי שכל אחת יכולה לדבר או לעבור. שאלי: ״מה מישהי אמרה או עשתה שעזר לכן לבנות או להחליט?״</p><p><strong>מעבר:</strong> בקשי לראות את קוד המעבר. הוא נפתח אחרי דקה לפחות וכשהתובנות והאישורים הושלמו. הזכירי לשמור את האות ולעבור לתחנה 06. למעבר ידני, בדקי את התובנות והאישורים, לחצי לחיצה ארוכה על הסמל, הזיני את קוד התחנה ובחרי ״אישור מעבר לצוות״.</p></div>
+    </div>
+  </section>
+  <section class="panel guide-card tone-6" id="station-06" aria-labelledby="title-06">
+    <div class="panel-head"><h2 id="title-06"><span class="station-badge">06</span> מעבדת Python</h2><a class="go-station" href="../nitzanim-race-06-python-lab/" target="_blank" rel="noopener" aria-label="פתיחת מעבדת Python בלשונית חדשה">פתיחת התחנה ←</a></div>
+    <div class="guide-grid">
+      <div><h3>מה הקבוצה עושה?</h3><ol>
+        <li>בחרו ״בלי שעון״. בכל פעם בחרו נתיב עם יהלום והתקדמו סיבוב אחד, עד 120 נקודות.</li>
+        <li>פתרו את שבע בדיקות הקוד. כשתגיעו לרובוט, השתמשו בחצים: קודם טעינה, אחר כך יהלום, ואז המטרה בצעד השישי. אם נתקעתן, לחצו ״רמז קל״.</li>
+        <li>חלקו את שלוש שורות הקוד וסמנו מי קוראת כל שורה. בחרו את השורה שגורמת לקוד להדפיס 4 במקום 10. בכרטיס הבא בחרו מספר במקום 3, כתבו מה יודפס והריצו. גם ניחוש שגוי מאפשר להמשיך.</li>
+        <li>בחרו ״קצב חופשי״ והקישו עשר פעמים עד 100%. לחצו ״הציגו קוד סיום״, דלגו על שאלת הבונוס אם תרצו והראו את הקוד למדריכה. אחר כך אפשר להוריד תעודה ולהקליד את שש האותיות לפי סדר התחנות.</li>
+      </ol></div>
+      <div class="facilitator-note"><h3>מה את עושה?</h3><p>שאלי: ״מתי שיניתן כיוון אחרי ששמעתן מישהי אחרת?״ זכרי שזו התחנה האחרונה.</p><p><strong>סיום:</strong> בקשי לראות את קוד הסיום והזכירי לשמור את האות האחרונה. למסלול הרגיל אין צורך בקוד מדריכות. אם השלימו בעזרת דף הגיבוי, בדקי את הדף, פתחי את תפריט המדריכות בלחיצה ארוכה על הסמל ובחרי ״אשרו סיום לקבוצה״.</p></div>
+    </div>
+  </section>
+  <div class="return-row"><a class="btn ghost" href="#guide-top">חזרה לראש המדריך ↑</a><button class="btn ghost" id="lock-guide" type="button">נעילת המדריך</button></div>
+</template>
+<script>
+'use strict';
+const gate=document.querySelector('#gate');
+const guide=document.querySelector('#guide');
+const pin=document.querySelector('#pin');
+const error=document.querySelector('#pin-error');
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+const expected='712dca40936b39ce670dc803736fe3735cf99311030a928de039a36f77926230';
+document.querySelector('#gate-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!/^\d{4}$/.test(pin.value)){error.textContent='הזיני קוד בן ארבע ספרות.';pin.focus();return;}
+  if(!globalThis.crypto?.subtle){error.textContent='לא ניתן לבדוק את הקוד כאן. פתחי את הקישור בדפדפן מעודכן.';return;}
+  const value=pin.value;
+  const actual=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
+  if(actual!==expected){error.textContent='הקוד לא מתאים. נסי שוב.';pin.select();pin.focus();return;}
+  pin.value='';error.textContent='';
+  guide.replaceChildren(document.querySelector('#guide-content').content.cloneNode(true));
+  gate.hidden=true;guide.hidden=false;
+  guide.querySelector('#guide-heading').focus();
+  guide.querySelector('#lock-guide').addEventListener('click',()=>{
+    guide.hidden=true;guide.replaceChildren();gate.hidden=false;
+    if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+    pin.focus();
+  });
+});
+pin.addEventListener('input',()=>{error.textContent='';});
+</script>
+</body>
+</html>
