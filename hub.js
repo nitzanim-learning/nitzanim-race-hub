@@ -115,7 +115,8 @@ if (byId('pin-gate')) {
   const message = value => { if (summary.textContent !== value) summary.textContent = value; };
   const isOnline = () => navigator.onLine;
   const netState = () => {
-    offlineNote.hidden = isOnline();
+    offlineNote.hidden = unlocked || isOnline();
+    byId('refresh').disabled = !isOnline();
     if (!isOnline()) setStatus('offline','אין חיבור לאינטרנט');
     else setStatus('online','מקוון בלבד');
   };
@@ -168,7 +169,9 @@ if (byId('pin-gate')) {
     for (let page = 0; page < 25; page += 1) {
       const search = new URL('rest/v1/race_progress', data.projectUrl);
       search.search = new URLSearchParams({select:'id,team_name,station,completed_at',order:'id.asc',id:`gt.${cursor}`,limit:'500'});
-      const response = await fetch(search,{headers:{apikey:data.key,Authorization:`Bearer ${data.token || data.key}`},cache:'no-store',signal});
+      const headers = {apikey:data.key};
+      if (data.token) headers.Authorization = `Bearer ${data.token}`;
+      const response = await fetch(search,{headers,cache:'no-store',signal});
       if (!response.ok) throw new Error('Data unavailable');
       const result = await response.json();
       if (!Array.isArray(result)) throw new Error('Invalid data');
