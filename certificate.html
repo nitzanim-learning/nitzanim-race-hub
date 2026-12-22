@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f2ff">
+  <meta name="robots" content="noindex, nofollow">
+  <title>תעודת סיום | מרוץ יום הנערה</title>
+  <link rel="stylesheet" href="./hub.css">
+  <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <script src="./certificate.js" defer></script>
+  <style>
+    .certificate-tools label{font-weight:800}
+    .certificate-tools .team-controls{max-width:28rem;margin-block-start:.25rem}
+    .certificate-wrap{max-width:67rem}
+    #certificate-art{display:block;inline-size:100%;block-size:auto;background:white;box-shadow:0 16px 50px #2f174d23;border:1px solid var(--line)}
+    .certificate-meta{margin-block:.28rem 1rem;overflow-wrap:anywhere}
+    #certificate-actions{margin-block:1rem 1.35rem}
+    @page{size:A4 landscape;margin:10mm}
+    @media print {
+      html,body{background:white!important;min-height:0!important}
+      body > header,body > footer,.certificate-tools,.skip{display:none!important}
+      main.certificate-wrap{width:100%;max-width:none}
+      #certificate-art{box-shadow:none;border:0;break-inside:avoid;display:block;max-height:185mm;max-width:100%;width:auto;margin-inline:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="wrap certificate-wrap page-nav"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./#stations-heading">חזרה למפת המרוץ</a></header>
+<main class="wrap certificate-wrap" id="main" tabindex="-1">
+  <section class="certificate-tools" aria-labelledby="certificate-heading">
+    <h1 id="certificate-heading">תעודת הסיום שלכן</h1>
+    <p class="soft certificate-meta" id="certificate-meta" role="status">טוענת את התעודה…</p>
+    <form id="certificate-name-form" hidden>
+      <label for="certificate-input">כינוי שיופיע בתעודה</label>
+      <div class="team-controls"><input id="certificate-input" dir="auto" maxlength="40" autocomplete="off" required><button class="btn" type="submit">הוסיפו לתעודה</button></div>
+    </form>
+    <div id="certificate-actions" class="actions" hidden>
+      <button type="button" class="btn" id="save-image">שמרו תמונה (PNG)</button>
+      <button type="button" class="btn ghost" id="print-certificate">הדפיסו תעודה</button>
+    </div>
+    <p id="certificate-error" class="error" role="status"></p>
+    <noscript><p>הפעילו JavaScript כדי לפתוח את התעודה.</p></noscript>
+  </section>
+  <canvas id="certificate-art" role="img" aria-label="תעודת סיום למרוץ יום הנערה" width="1400" height="870" hidden></canvas>
+</main>
+<footer class="wrap certificate-wrap">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>

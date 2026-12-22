@@ -16,12 +16,27 @@
 <header class="wrap page-nav"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a href="./facilitators.html">למדריך למדריכות</a></header>
 <main class="wrap" id="main" tabindex="-1">
   <section class="hero subhero" aria-labelledby="board-heading">
-    <div><p class="kicker">למדריכות · מרוץ יום הנערה</p><h1 id="board-heading">לוח תוצאות חי</h1><p>בדקי אילו תחנות כל קבוצה השלימה ומתי. כל קבוצה מופיעה אחרי הדיווח הראשון שלה.</p></div>
+    <div><p class="kicker">למדריכות · מרוץ יום הנערה</p><h1 id="board-heading">לוח תוצאות חי</h1><p>עקבי אחרי ההתקדמות והזמנים של הקבוצות, לפי שעון ישראל.</p></div>
   </section>
   <section class="panel" aria-labelledby="progress-heading">
-    <div class="panel-head"><h2 id="progress-heading">התקדמות הקבוצות</h2><span id="connection" class="status">ממתינה לנתונים</span></div>
+    <div class="panel-head"><h2 id="progress-heading">דירוג הקבוצות</h2><span id="connection" class="status">ממתינה לנתונים</span></div>
+    <p class="soft" id="ranking-rules">הדירוג נקבע לפי הזמן מההרשמה עד להשלמת כל שש התחנות. מי שעוד במרוץ תופיע לפי מספר התחנות שהשלימה. דיווחים בלי הרשמה מוצגים ללא דירוג.</p>
     <div class="meta"><p class="soft" id="board-summary" role="status">טוענת את מצב המרוץ…</p><button class="btn ghost" id="refresh" type="button">רענני עכשיו</button></div>
-    <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
+    <table id="race-table" class="race-table" aria-labelledby="progress-heading" aria-describedby="ranking-rules" role="table" hidden>
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">דירוג</th>
+        <th scope="col" role="columnheader">קבוצה</th>
+        <th scope="col" role="columnheader">הושלמו</th>
+        <th scope="col" role="columnheader">זמן כולל</th>
+        <th scope="col" role="columnheader">01 <span>כספת ניצנים</span></th>
+        <th scope="col" role="columnheader">02 <span>קליק קבוצתי</span></th>
+        <th scope="col" role="columnheader">03 <span>מכבש המניפסטים</span></th>
+        <th scope="col" role="columnheader">04 <span>קיר הקולות</span></th>
+        <th scope="col" role="columnheader">05 <span>מעגל האמון והקול</span></th>
+        <th scope="col" role="columnheader">06 <span>מעבדת Python</span></th>
+      </tr></thead>
+      <tbody id="race-results" role="rowgroup"></tbody>
+    </table>
     <noscript><p class="error">כדי להציג את הלוח, הפעילי JavaScript בדפדפן.</p></noscript>
   </section>
 </main>

@@ -99,26 +99,108 @@ if (staff) {
 
 const finish = byId('race-finish');
 if (finish) {
+  const prefix = 'nitzanim_v1_';
+  const read = key => { try { return localStorage.getItem(prefix + key); } catch { return null; } };
+  const write = (key, value) => { try { localStorage.setItem(prefix + key, value); return true; } catch { return false; } };
+  const track = Array.from({length: 6}, (_, i) => `station0${i+1}_complete`);
+  const completeStation = key => ['true', '1'].includes(read(key));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!read('hub_intro_seen') && write('hub_intro_seen', '1') && !motion.matches) {
+    const hero = document.querySelector('.hero-compact');
+    hero.classList.add('first-visit');
+    setTimeout(() => hero.classList.remove('first-visit'), 850);
+  }
+
+  const registration = byId('team-registration'), form = byId('team-form');
+  const input = byId('team-name'), status = byId('team-status'), help = byId('team-help');
+  const submit = form.querySelector('button'), start = document.querySelector('.hero .start-race');
+  const firstStop = start.getAttribute('href');
+  const firstLabel = start.firstChild;
+  const name = () => (read('team_name') || '').trim();
+  const registered = () => name() && name() === read('hub_registered_team');
+  const begun = () => track.some(completeStation);
+  const updateRegistration = () => {
+    registration.hidden = false;
+    const racing = registered(), alreadyBegun = begun();
+    form.hidden = Boolean(racing || alreadyBegun);
+    start.href = form.hidden ? firstStop : '#team-registration';
+    firstLabel.textContent = form.hidden ? 'לתחנה 01: כספת ניצנים ' : 'להרשמה ולזינוק ';
+    if (racing) {
+      const nickname = document.createElement('bdi');
+      nickname.textContent = name();
+      help.replaceChildren('נרשמתן בשם ', nickname, '. המשיכו במכשיר ובדפדפן האלה כדי לשמור על ההתקדמות שלכן.');
+    } else if (alreadyBegun) {
+      help.textContent = 'כבר התחלתן את המרוץ. עברו לתחנה הבאה במכשיר הזה. התוצאות שלכן יופיעו ללא דירוג.';
+    } else if (!input.value && name()) input.value = name().slice(0, 40);
+  };
+  start.addEventListener('click', () => { if (!form.hidden) input.focus({preventScroll:true}); });
+  const showStatus = (text, error=false) => {
+    status.textContent = text;
+    status.classList.toggle('error', error);
+  };
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled || registered() || begun()) return;
+    const nickname = input.value.normalize('NFC').trim().replace(/\s+/gu, ' ');
+    const size = Array.from(nickname).length;
+    if (size < 2 || size > 40 || nickname === 'קבוצה' || /[\p{Cc}\p{Cf}]/u.test(nickname)) {
+      input.setAttribute('aria-invalid', 'true');
+      showStatus('בחרו כינוי ייחודי באורך 2 עד 40 תווים.', true);
+      input.focus();
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    if (!write('hub_storage_check','1')) {
+      showStatus('הדפדפן לא מאפשר לשמור את הרישום. נסו בדפדפן אחר.', true);
+      return;
+    }
+    submit.disabled = input.readOnly = true;
+    showStatus('שומרות את הכינוי…');
+    try {
+      const {projectUrl, key} = window.raceData || {};
+      const endpoint = new URL('rest/v1/race_teams', projectUrl);
+      endpoint.searchParams.set('select', 'team_name,started_at');
+      const response = await fetch(endpoint, {
+        method:'POST', headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=representation'},
+        body:JSON.stringify({team_name:nickname}), signal:AbortSignal.timeout(8000)
+      });
+      if (response.status === 409) {
+        input.setAttribute('aria-invalid', 'true');
+        showStatus('הכינוי הזה כבר תפוס. נסו כינוי אחר.', true);
+        input.focus();
+        return;
+      }
+      if (!response.ok) throw new Error('Unconfirmed registration');
+      const [saved] = await response.json();
+      const time = Date.parse(saved?.started_at);
+      if (saved?.team_name !== nickname || !Number.isFinite(time)) throw new Error('Invalid registration response');
+      if (!write('team_name',nickname) || !write('start_time',String(time)) || !write('hub_registered_team',nickname)) {
+        showStatus('הכינוי נרשם, אבל לא נשמר במכשיר הזה. פנו למדריכה.', true);
+        return;
+      }
+      showStatus('נרשמתן! לחצו על התחנה שלכן כדי להתחיל.');
+      updateRegistration();
+      start.focus();
+    } catch {
+      showStatus('לא קיבלנו אישור רישום. נסו שוב, או התחילו מהקישורים לתחנות בלי דירוג.', true);
+    } finally { submit.disabled = input.readOnly = false; }
+  });
+  input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
+  updateRegistration();
   const replay = byId('finish-again');
   const reopen = byId('reopen-finish');
   const word = byId('finish-word');
   const confetti = byId('finish-confetti');
   const header = byId('finish-title');
   const key = /^nitzanim_v1_station0[1-6]_complete$/;
-  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let shown = location.hash === '#stations-heading';
-  const finished = () => {
-    try {
-      return Array.from({length: 6}, (_, i) => i + 1).every(i =>
-        ['true', '1'].includes(localStorage.getItem(`nitzanim_v1_station0${i}_complete`)));
-    } catch { return false; }
-  };
+  const finished = () => track.every(completeStation);
   const openFinish = () => {
     if (!finished() || finish.open || typeof finish.showModal !== 'function') return;
     shown = true;
     // Assemble the stations' existing letters in route order, only when all six are saved.
     word.textContent = String.fromCodePoint(0x05e0, 0x05d9, 0x05e6, 0x05e0, 0x05d9, 0x05dd);
-    if (!prefersReducedMotion.matches) {
+    if (!motion.matches) {
       confetti.replaceChildren(...Array.from({length: 22}, (_, i) => {
         const piece = document.createElement('i');
         piece.style.setProperty('--x', `${(i * 37 + 9) % 100}%`);
@@ -134,6 +216,7 @@ if (finish) {
   const sync = () => {
     const complete = finished();
     replay.hidden = !complete;
+    if (complete && !read('hub_finished_at')) write('hub_finished_at', String(Date.now()));
     if (!complete) {
       if (finish.open) finish.close();
       shown = false;
@@ -148,8 +231,13 @@ if (finish) {
     if (!replay.hidden) reopen.focus();
   });
   reopen.addEventListener('click', openFinish);
-  window.addEventListener('storage', event => { if (event.key === null || key.test(event.key)) sync(); });
-  window.addEventListener('pageshow', sync);
+  window.addEventListener('storage', event => {
+    if (event.key === null || key.test(event.key) || event.key === prefix + 'hub_registered_team') {
+      updateRegistration();
+      sync();
+    }
+  });
+  window.addEventListener('pageshow', () => { updateRegistration(); sync(); });
   document.addEventListener('visibilitychange', sync);
   sync();
 }

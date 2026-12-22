@@ -7,6 +7,7 @@
   <title>מרוץ יום הנערה | ניצנים</title>
   <link rel="stylesheet" href="./hub.css">
   <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <script src="./hub-data.js" defer></script>
   <script src="./hub.js" defer></script>
 </head>
 <body>
@@ -14,7 +15,11 @@
 <header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים</a><a id="staff-link" href="#staff-entry">למדריכות</a></header>
 <main class="wrap" id="main" tabindex="-1">
   <section class="hero hero-compact" aria-labelledby="page-heading">
-    <div><p class="kicker">ניצנים</p><h1 id="page-heading">מרוץ <span class="pop">יום הנערה</span></h1><p>התחילו בתחנה 01 ועשו את מה שמופיע במסך. לא צריך קוד כדי להתחיל.</p><a class="btn start-race" href="../nitzanim-race-01-sync-vault/">לתחנה 01: כספת ניצנים <span aria-hidden="true">←</span></a></div>
+    <div>
+      <p class="kicker">ניצנים</p><h1 id="page-heading">מרוץ <span class="pop">יום הנערה</span></h1>
+      <p>התחילו בתחנה 01 ועשו את מה שמופיע במסך. לא צריך קוד כדי להתחיל.</p>
+      <a class="btn start-race" href="../nitzanim-race-01-sync-vault/">לתחנה 01: כספת ניצנים <span aria-hidden="true">←</span></a>
+    </div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 350 285" width="350" height="285" focusable="false">
         <defs><pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#efe5ff" fill-opacity=".42"/></pattern></defs>
@@ -29,6 +34,20 @@
         <path d="M285 56v34m-17-17h34M62 106v20m-10-10h20M307 166v20m-10-10h20" fill="none" stroke="#b5ebff" stroke-width="3" stroke-linecap="round"/>
       </svg>
     </div>
+  </section>
+  <section class="panel registration" id="team-registration" aria-labelledby="team-heading" hidden>
+    <div>
+      <h2 id="team-heading">הקבוצה שלכן</h2>
+      <p class="soft" id="team-help">כדי להשתתף בדירוג, הירשמו לפני התחנה הראשונה. בחרו כינוי ייחודי, בלי שמות אישיים. הזמן מתחיל בהרשמה.</p>
+    </div>
+    <form id="team-form" novalidate>
+      <label for="team-name">כינוי הקבוצה</label>
+      <div class="team-controls">
+        <input id="team-name" dir="auto" maxlength="40" autocomplete="off" enterkeyhint="go" aria-describedby="team-help team-status" required>
+        <button class="btn" type="submit">הירשמו למרוץ</button>
+      </div>
+    </form>
+    <p id="team-status" role="status" class="soft"></p>
   </section>
   <noscript><p class="panel">כדי שמסך הסיום ייפתח, הפעילו JavaScript. קישורי התחנות זמינים בכל מצב.</p></noscript>
   <section class="panel" aria-labelledby="stations-heading">
@@ -63,7 +82,10 @@
         <h2 id="finish-title" tabindex="-1">כל הכבוד, סיימתן!</h2>
         <p class="finish-word" id="finish-word"></p>
         <p id="finish-description">פתרתן את האתגרים, הקשבתן זו לזו והגעתן יחד לקו הסיום. חג יום הנערה שמח!</p>
-        <a class="btn start-race" href="./feedback.html">ספרו לנו איך היה <span aria-hidden="true">←</span></a>
+        <div class="finish-actions">
+          <a class="btn start-race" href="./certificate.html">לתעודת הסיום <span aria-hidden="true">←</span></a>
+          <a class="btn ghost" href="./feedback.html">ספרו לנו איך היה</a>
+        </div>
       </div>
     </div>
   </dialog>
