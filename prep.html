@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f0df">
+  <title>מסך הכנה | ניצנים</title>
+  <link rel="stylesheet" href="./hub.css">
+  <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <script src="./hub-data.js" defer></script>
+  <script src="./hub.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים · המרוץ</a><a href="./">חזרה למרכז המרוץ</a></header>
+<main class="wrap" id="main">
+  <section class="hero" aria-labelledby="page-heading">
+    <div><p class="kicker">מרוץ יום הנערה · ניצנים</p><h1 id="page-heading">הכנה <span class="pop">לחזרה</span></h1><p>טוענות את כל התחנות מראש, על כל טלפון שישמש במרוץ.</p></div>
+    <div class="art" aria-hidden="true"><img src="./nitzi.svg" width="120" height="120" alt=""></div>
+  </section>
+  <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
+  <section class="panel" aria-labelledby="prep-heading">
+    <div class="panel-head"><h2 id="prep-heading">טוענות לפני שמתנתקות</h2><span class="status" id="connection">נדרש חיבור לטעינה</span></div>
+    <ol class="instructions">
+      <li>התחברי ל-Wi-Fi ופתחי את הדף בטלפון שישמש במרוץ, בדפדפן הרגיל ולא בגלישה פרטית.</li>
+      <li>לחצי על "טען הכול" והשאירי את הדף פתוח עד סיום הטעינה. אם תחנה לא נטענה, פתחי אותה ידנית והמתיני שתעלה.</li>
+      <li>הפעילי מצב טיסה וכבי גם Wi-Fi אם הוא נשאר פעיל. פתחי שוב כל תחנה מהקישורים למטה ובדקי שהיא עולה.</li>
+    </ol>
+    <p class="soft">אם תרצי להשתמש במודל המקומי במכבש המניפסטים, פתחי אותו ידנית בזמן שיש חיבור והמתיני לסיום הורדת המודל. לוח מצב המרוץ והקיר המשותף דורשים רשת.</p>
+    <div class="actions"><button id="preload" class="btn" type="button">טען הכול</button><button id="stop-preload" class="btn ghost" type="button" hidden>עצרי טעינה</button></div>
+    <progress id="progress" max="6" value="0" aria-label="התקדמות טעינת התחנות"></progress>
+    <p id="prep-status" class="soft" role="status">טרם התחילה טעינה.</p>
+  </section>
+  <section class="panel" aria-labelledby="stations-heading">
+    <h2 id="stations-heading">כל התחנות</h2>
+    <p class="soft">הקישורים פתוחים ללא קוד מפעילה.</p>
+    <ul class="stations">
+      <li class="station"><a href="../nitzanim-race-01-sync-vault/">כספת ניצנים</a><span class="state">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-02-group-photo/">קליק קבוצתי</a><span class="state">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/">מכבש המניפסטים</a><span class="state">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-04-external-wall/">קיר הקולות</a><span class="state">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-05-social-circle/">מעגל האמון והקול</a><span class="state">ממתינה</span></li>
+      <li class="station"><a href="../nitzanim-race-06-python-lab/">מעבדת Python</a><span class="state">ממתינה</span></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>

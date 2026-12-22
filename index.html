@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f0df">
+  <title>מרכז המרוץ | ניצנים</title>
+  <link rel="stylesheet" href="./hub.css">
+  <link rel="icon" href="./nitzi.svg" type="image/svg+xml">
+  <script src="./hub-data.js" defer></script>
+  <script src="./hub.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="wrap"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> ניצנים · המרוץ</a><a href="./prep.html">מסך הכנה לחזרה</a></header>
+<main class="wrap" id="main">
+  <section class="hero" aria-labelledby="page-heading">
+    <div><p class="kicker">מרוץ יום הנערה · ניצנים</p><h1 id="page-heading">מרכז <span class="pop">המרוץ</span></h1><p>מכאן פותחות את התחנות, מכינות טלפונים לחזרה ועוקבות אחר התקדמות הקבוצות.</p></div>
+    <div class="art" aria-hidden="true"><img src="./nitzi.svg" width="120" height="120" alt=""></div>
+  </section>
+  <noscript><p class="panel">יש להפעיל JavaScript כדי להשתמש בלוח ובטעינה. קישורי התחנות זמינים גם בלעדיו.</p></noscript>
+  <section class="panel" aria-labelledby="board-heading">
+    <div class="panel-head"><h2 id="board-heading" tabindex="-1">לוח מצב למפעילות</h2><span class="status" id="connection">מקוון בלבד</span></div>
+    <p class="soft" id="board-intro">הלוח מציג אילו תחנות כל קבוצה השלימה ומתי. הוא מתרענן אוטומטית כשהוא פתוח.</p>
+    <form id="pin-gate" class="pin-form" autocomplete="off">
+      <label for="pin">קוד מפעילה</label>
+      <div><input id="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required aria-describedby="pin-error"><button class="btn" type="submit">פתחי את הלוח</button></div>
+      <p class="error" id="pin-error" role="alert" hidden>הקוד לא תואם. בדקי ונסי שוב.</p>
+    </form>
+    <div id="board" hidden>
+      <div class="meta"><p class="soft" id="board-summary" role="status"></p><div class="actions"><button class="btn ghost" id="refresh" type="button">רענני</button><button class="btn ghost" id="lock" type="button">סגרי לוח</button></div></div>
+      <ul class="result" id="race-results" aria-label="התקדמות הקבוצות"></ul>
+    </div>
+    <p id="offline-note" class="soft" hidden>אין חיבור כרגע. הלוח לא מציג נתונים במצב טיסה.</p>
+  </section>
+  <section class="panel" aria-labelledby="stations-heading">
+    <h2 id="stations-heading">כל התחנות</h2>
+    <p class="soft">הקישורים פתוחים ללא קוד מפעילה.</p>
+    <ul class="stations">
+      <li class="station"><a href="../nitzanim-race-01-sync-vault/">כספת ניצנים</a></li>
+      <li class="station"><a href="../nitzanim-race-02-group-photo/">קליק קבוצתי</a></li>
+      <li class="station"><a href="../nitzanim-race-03-local-ai-manifesto/">מכבש המניפסטים</a></li>
+      <li class="station"><a href="../nitzanim-race-04-external-wall/">קיר הקולות</a></li>
+      <li class="station"><a href="../nitzanim-race-05-social-circle/">מעגל האמון והקול</a></li>
+      <li class="station"><a href="../nitzanim-race-06-python-lab/">מעבדת Python</a></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">ניצנים · מרוץ יום הנערה</footer>
+</body>
+</html>
