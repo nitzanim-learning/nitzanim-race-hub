@@ -115,6 +115,9 @@ if (finish) {
   const defaultHelp = help.textContent;
   const badges = Array.from(document.querySelectorAll('[data-race-station-status]'));
   const progressLabel = byId('race-map-progress');
+  const homeProgress = byId('home-progress');
+  const homeLabel = byId('home-progress-label');
+  const homeSegments = homeProgress?.querySelectorAll('.home-progress-track i');
   const updateMap = () => {
     const nickname = (read('team_name') || '').trim();
     const started = Number(read('start_time'));
@@ -130,7 +133,13 @@ if (finish) {
       badge.dataset.state = done ? 'ready' : 'waiting';
       badge.closest('li').toggleAttribute('data-done', done);
     });
-    progressLabel.textContent = `השלמתן ${completed.filter(Boolean).length} מתוך ${track.length} תחנות במכשיר הזה.`;
+    const count = completed.filter(Boolean).length;
+    progressLabel.textContent = `השלמתן ${count} מתוך ${track.length} תחנות במכשיר הזה.`;
+    if (homeLabel && homeSegments?.length === track.length) {
+      homeLabel.textContent = `הושלמו ${count} מתוך ${track.length} במכשיר הזה`;
+      homeSegments.forEach((segment, i) => segment.toggleAttribute('data-filled', i < count));
+      homeProgress.hidden = false;
+    }
   };
   updateMap();
   const replay = byId('finish-again');
