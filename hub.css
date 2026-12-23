@@ -159,7 +159,7 @@ footer{border-block-start:1px solid var(--line);color:var(--muted);padding-block
 .subhero{display:block;min-height:0;padding:clamp(1.55rem,4vw,3.25rem)}
 .subhero h1{font-size:clamp(2.55rem,7vw,4.65rem)}
 .staff-content.actions{margin-block-start:0}
-.finish-again .btn{margin-block-start:.7rem}
+.finish-again{margin-block:.6rem .8rem}
 .finish-dialog{margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;color:white;background:#38216f;overflow:auto}
 .finish-dialog:not([open]){display:none}
 .finish-dialog::backdrop{background:#38216f}
