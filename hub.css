@@ -121,6 +121,11 @@ footer{border-block-start:1px solid var(--line);color:var(--muted);padding-block
 .hero-compact h1{font-size:clamp(3rem,5.75vw,5.2rem)}
 .hero-compact .art svg{max-height:16rem}
 .hero-compact p:not(.kicker){margin-block-start:.65rem}
+.home-progress:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .7rem;max-inline-size:100%;font-weight:750}
+.home-progress-track{display:inline-grid;grid-template-columns:repeat(6,1fr);gap:3px;inline-size:5.6rem}
+.home-progress-track i{block-size:.5rem;border:1px solid currentColor;border-radius:.15rem}
+.home-progress-track i[data-filled]{background:currentColor}
+@media(forced-colors:active){.home-progress-track i[data-filled]{background:CanvasText;forced-color-adjust:none;color:CanvasText}}
 .start-race{margin-block-start:.9rem;gap:.65rem;background:var(--cyan);border-color:var(--cyan);color:var(--navy);font-size:1.11rem}
 .start-race:hover{background:#d9f4ff;color:var(--navy)}
 .start-race:focus-visible{outline-color:#fff}
