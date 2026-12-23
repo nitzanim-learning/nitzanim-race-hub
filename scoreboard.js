@@ -3,7 +3,7 @@
   const byId = id => document.getElementById(id);
   const summary = byId('board-summary'), list = byId('race-results'), table = byId('race-table');
   const connection = byId('connection'), data = window.raceData;
-  const labels = ['כספת ניצנים','קליק קבוצתי','מכבש המניפסטים','קיר הקולות','מעגל האמון והקול','מעבדת Python'];
+  const labels = ['כספת ניצנים','קליק קבוצתי','מעבדת הפתרונות','קיר הקולות','מעגל האמון והקול','מעבדת Python'];
   const locale = 'he-IL', tz = {timeZone:'Asia/Jerusalem'};
   const clock = new Intl.DateTimeFormat(locale,{...tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const day = new Intl.DateTimeFormat(locale,{...tz,dateStyle:'short'});
