@@ -118,6 +118,22 @@ if (finish) {
   const homeProgress = byId('home-progress');
   const homeLabel = byId('home-progress-label');
   const homeSegments = homeProgress?.querySelectorAll('.home-progress-track i');
+  const cards = badges.map(badge => badge.closest('li'));
+  const filter = byId('map-filter');
+  const filterButton = byId('stations-left');
+  const filterStatus = byId('stations-shown');
+  let remainingOnly = false;
+  const updateFilter = () => {
+    const left = cards.filter(card => !card.hasAttribute('data-done')).length;
+    filter.hidden = !remainingOnly && document.activeElement !== filterButton && (left === 0 || left === cards.length);
+    filterButton.setAttribute('aria-pressed',String(remainingOnly));
+    for (const card of cards) card.hidden = remainingOnly && card.hasAttribute('data-done');
+    const text = remainingOnly ? (left ? `מוצגות רק התחנות שנותרו (${left}).` : 'אין תחנות שנותרו במכשיר הזה.') : '';
+    if (filterStatus.textContent !== text) filterStatus.textContent = text;
+  };
+  filterButton.addEventListener('click', () => { remainingOnly = !remainingOnly; updateFilter(); });
+  filterButton.addEventListener('blur', updateFilter);
+
   const updateMap = () => {
     const nickname = (read('team_name') || '').trim();
     const started = Number(read('start_time'));
@@ -131,10 +147,12 @@ if (finish) {
       const done = completed[i];
       badge.textContent = done ? 'הושלמה' : 'טרם הושלמה';
       badge.dataset.state = done ? 'ready' : 'waiting';
-      badge.closest('li').toggleAttribute('data-done', done);
+      cards[i].toggleAttribute('data-done', done);
     });
     const count = completed.filter(Boolean).length;
-    progressLabel.textContent = `השלמתן ${count} מתוך ${track.length} תחנות במכשיר הזה.`;
+    const text = `השלמתן ${count} מתוך ${track.length} תחנות במכשיר הזה.`;
+    if (progressLabel.textContent !== text) progressLabel.textContent = text;
+    updateFilter();
     if (homeLabel && homeSegments?.length === track.length) {
       homeLabel.textContent = `הושלמו ${count} מתוך ${track.length} במכשיר הזה`;
       homeSegments.forEach((segment, i) => segment.toggleAttribute('data-filled', i < count));
