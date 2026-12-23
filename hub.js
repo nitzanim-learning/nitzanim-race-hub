@@ -115,6 +115,8 @@ if (finish) {
   const defaultHelp = help.textContent;
   const badges = Array.from(document.querySelectorAll('[data-race-station-status]'));
   const progressLabel = byId('race-map-progress');
+  const mapInstructions = byId('map-instructions');
+  const defaultMapInstructions = mapInstructions.textContent;
   const homeProgress = byId('home-progress');
   const homeLabel = byId('home-progress-label');
   const homeSegments = homeProgress?.querySelectorAll('.home-progress-track i');
@@ -152,6 +154,8 @@ if (finish) {
     const count = completed.filter(Boolean).length;
     const text = `השלמתן ${count} מתוך ${track.length} תחנות במכשיר הזה.`;
     if (progressLabel.textContent !== text) progressLabel.textContent = text;
+    const instructions = count === track.length ? 'מילת הסיום והתעודה מחכות לכן במסך הסיום.' : defaultMapInstructions;
+    if (mapInstructions.textContent !== instructions) mapInstructions.textContent = instructions;
     updateFilter();
     if (homeLabel && homeSegments?.length === track.length) {
       homeLabel.textContent = `הושלמו ${count} מתוך ${track.length} במכשיר הזה`;

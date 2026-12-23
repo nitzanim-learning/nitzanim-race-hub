@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'nitzanim-race-hub-shell-';
-const cacheName = `${prefix}v14`;
+const cacheName = `${prefix}v15`;
 const paths = ['./','./index.html','./prep.html','./certificate.html','./certificate.js','./hub.css','./hub-data.js','./hub.js','./nitzi.svg','./nitzanim-official.png','./assistant-hebrew.woff2','./assistant-latin.woff2','./secular-one-hebrew.woff2','./secular-one-latin.woff2'];
 const scope = self.registration.scope;
 const urls = new Set(paths.map(path => new URL(path, scope).href));
