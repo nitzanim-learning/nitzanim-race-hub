@@ -89,7 +89,7 @@ function board(s){
   if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><div class="receiver" id="receiver" aria-hidden="true"><div class="receiver-grid"></div><div class="portal"><span></span><span></span><b>✦</b></div><div class="receiver-label">גררי לכאן את הסמל שלך</div></div><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div><p class="tap-hint">אפשר גם להקיש על הסמל.</p>`;
   else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.</p>${button('נעילת החיבור','lock','','id="lock"')}`;
   else pad=`<h2>${s.locked?'החיבור נעול':'הממסר שלך מוכן'}</h2><p>העבירי את האיתות למי שעדיין משחקת. עוברים שלב כשכולן מסיימות.</p>`;
-  return `<div class="stack"><div class="room-head"><div><div class="eyebrow">מבצע אות / את שחקנית ${s.me}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
+  return `<div class="stack flight-screen"><div class="room-head"><div><div class="eyebrow">מבצע אות / את שחקנית ${s.me}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
     ${radar(s)}
     <div class="board"><section class="clue" aria-label="האיתות שאת מעבירה">${clue}</section><section class="pad" aria-label="האיתות שלך">${pad}</section></div>
     <section class="crew"><h2>מצב הקבוצה</h2>${crew(s)}</section><p class="error" id="error" hidden></p>

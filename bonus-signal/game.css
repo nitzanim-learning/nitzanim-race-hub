@@ -43,3 +43,14 @@
 .handoff-link{position:relative;display:grid;align-items:center;color:#c7a4ed;min-width:0}.handoff-link svg{display:block;width:100%;height:auto;overflow:visible}.handoff-link path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.handoff-link span{position:absolute;inset-inline-start:7%;top:50%;margin-top:-3px;inline-size:6px;block-size:6px;border-radius:50%;background:#c8ffe3;box-shadow:0 0 7px #a8ffd6;opacity:0}.clue[data-fresh=true] .handoff-link span{animation:handoff-transit .65s .07s ease-out both}.clue[data-fresh=true] .handoff-number{animation:handoff-seat .6s .34s ease-out both}
 .handoff-done{display:flex;align-items:center;gap:8px}.handoff-done span{font-weight:900;color:#b5ffda}.board .handoff-done h2{font-size:1rem;margin:0}
 @keyframes handoff-transit{0%{inset-inline-start:7%;opacity:0}19%{opacity:1}88%{opacity:1}100%{inset-inline-start:83%;opacity:0}}@keyframes handoff-seat{0%,100%{transform:scale(1)}43%{transform:scale(1.12);filter:brightness(1.32)}}
+/* Keep the entire touch board in reach on compact phone screens. */
+@media(max-width:430px) and (max-height:740px){
+  .flight-screen,.flight-screen .board{gap:8px}
+  .flight-screen .room-head .eyebrow{margin-block-end:3px}
+  .flight-screen .station{min-height:0;gap:4px;padding:5px 10px 8px;border-radius:16px}
+  .flight-screen .station-top .pill{font-size:.75rem;padding:2px 7px}
+  .flight-screen .beacons{gap:4px}
+  .flight-screen .beacon b{width:27px;height:27px}
+  .flight-screen .beacon span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .flight-screen .station progress{block-size:5px;margin-block-start:2px}
+}

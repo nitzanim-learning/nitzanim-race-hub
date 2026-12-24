@@ -110,7 +110,12 @@ test('320px screen / 6 phones / separate rooms / explicit no-motion and no-time 
     await withinViewport(v.p);
   }
   expect(await host.locator('.handoff-link span').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
-  await capture(host,'08-handoff-320px');
+  const layout=await host.evaluate(()=>({height:innerHeight,scrolledY:scrollY,receiverTop:document.querySelector('#receiver').getBoundingClientRect().top,lastKeyBottom:Math.max(...[...document.querySelectorAll('.key')].map(e=>e.getBoundingClientRect().bottom)),keyHeight:Math.min(...[...document.querySelectorAll('.key')].map(e=>e.getBoundingClientRect().height))}));
+  expect(layout.scrolledY).toBe(0);
+  expect(layout.receiverTop).toBeGreaterThan(0);
+  expect(layout.lastKeyBottom).toBeLessThanOrEqual(layout.height);
+  expect(layout.keyHeight).toBeGreaterThanOrEqual(44);
+  if(out) await host.screenshot({path:`${out}/08-compact-board-320px.png`,animations:'disabled'});
   await Promise.all(views.map(v=>pick(v.p,views.find(other=>other.target===v.me).symbol)));
   await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
   for(let stage=1;stage<=3;stage++){
