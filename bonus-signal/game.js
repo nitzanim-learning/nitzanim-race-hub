@@ -96,10 +96,25 @@ function board(s){
     ${s.host?'<details class="brief"><summary>ניהול החדר</summary><p>אם טלפון התנתק, פתחו שוב את העמוד באותה לשונית. אם הוא לא חוזר, אפשר להתחיל מחדש ולהסיר אותו בחדר ההמתנה.</p>'+button('חזרה לחדר ההמתנה','reset','quiet','id="reset"')+'</details>':''}
     </div>`;
 }
+function restoredNetwork(s){
+  const positions=s.players.map((p,i)=>{
+    const angle=(i+.5-s.players.length/2)*2*Math.PI/s.players.length;
+    return {p,x:(160+108*Math.sin(angle)).toFixed(1),y:(92-60*Math.cos(angle)).toFixed(1),i};
+  });
+  return `<div class="restored-art" aria-hidden="true"><svg class="restored-map" viewBox="0 0 320 184" focusable="false">
+    <ellipse class="restored-orbit" cx="160" cy="92" rx="108" ry="60"/>
+    <ellipse class="restored-orbit inner-orbit" cx="160" cy="92" rx="77" ry="43"/>
+    ${positions.map(({x,y,i})=>`<path class="restored-track" d="M${x} ${y}L160 92"/><path class="restored-ray" pathLength="1" style="--delay:${i*75}ms" d="M${x} ${y}L160 92"/>`).join('')}
+    <circle class="restored-wave" cx="160" cy="92" r="36"/>
+    <circle class="restored-core" cx="160" cy="92" r="24"/>
+    <path class="restored-bolt" d="m162 75-13 20h10l-2 14 15-22h-11z"/>
+    ${positions.map(({p,x,y,i})=>`<g class="restored-seat" data-you="${p.idx===s.me}" style="--delay:${i*75}ms" transform="translate(${x} ${y})"><circle class="restored-halo" r="17"/><circle class="restored-disc" r="12"/><text y=".5" text-anchor="middle" dominant-baseline="central">${p.idx}</text></g>`).join('')}
+    </svg></div>`;
+}
 function debrief(s){
   const won=s.phase==='win';
   const medals='✦'.repeat(s.medals)+'◇'.repeat(3-s.medals);
-  return `<div class="stack"><section class="hero"><div class="art decisive"><span class="art-tag" aria-hidden="true">SIGNAL / ${won?'RESTORED':'RECEIVED'}</span></div><div class="hero-copy debrief"><div class="eyebrow">${won?'מבצע אות / משימה הושלמה':s.stage===0?'האימון הושלם':`סבב ${s.stage} מתוך 3 הושלם`}</div><h1 id="screen-title" tabindex="-1">${won?'הרשת חזרה!':'האות התקבל!'}</h1><p>${won?'כל אחת העבירה את האות שלה. ביחד חיברתן את הרשת.':s.stage===0?'עכשיו כשהכרתן את הלוח, מתחילות במשימה.':'כולן העבירו את האיתות. בסבב הבא תצטרכו להעביר רצף ארוך יותר.'}</p>${won&&s.timed?`<div class="prize" aria-hidden="true">${medals}</div><p>אותות בזמן: ${s.medals} מתוך 3. המשימה הושלמה בכל מקרה!</p>`:''}</div></section>
+  return `<div class="stack"><section class="hero">${won?restoredNetwork(s):'<div class="art decisive"><span class="art-tag" aria-hidden="true">SIGNAL / RECEIVED</span></div>'}<div class="hero-copy debrief"><div class="eyebrow">${won?'מבצע אות / משימה הושלמה':s.stage===0?'האימון הושלם':`סבב ${s.stage} מתוך 3 הושלם`}</div><h1 id="screen-title" tabindex="-1">${won?'הרשת חזרה!':'האות התקבל!'}</h1><p>${won?'כל אחת העבירה את האות שלה. ביחד חיברתן את הרשת.':s.stage===0?'עכשיו כשהכרתן את הלוח, מתחילות במשימה.':'כולן העבירו את האיתות. בסבב הבא תצטרכו להעביר רצף ארוך יותר.'}</p>${won&&s.timed?`<div class="prize" aria-hidden="true">${medals}</div><p>אותות בזמן: ${s.medals} מתוך 3. המשימה הושלמה בכל מקרה!</p>`:''}</div></section>
     <section class="panel stack">${s.host?button(won?'משחק נוסף, באותו החדר':'מעבר לסבב הבא',won?'again':'next','','id="advance"'):won?'<p>כדי לשחק שוב עם אותה הקבוצה, חכי שמנהלת החדר תפתח משחק נוסף.</p>':'<p>מחכות שמנהלת החדר תעביר את כולן לסבב הבא.</p>'}<p class="error" id="error" hidden></p>${won?'<a class="control secondary" href="../index.html">חזרה למפת המרוץ</a>':''}</section></div>`;
 }
 function titleKey(s){ return s?`${s.phase}/${s.stage}`:'home'; }
