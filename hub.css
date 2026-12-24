@@ -279,3 +279,8 @@ body:has(.finish-dialog[open]){overflow:hidden}
 .map-filter .btn[aria-pressed=true] .filter-check{visibility:visible}
 #stations-shown{margin-block:.45rem 0}
 #stations-shown:empty{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+
+.bonus-station{--route:#8554c3;margin-block-start:.75rem;background:#f6efff}
+.bonus-station a{flex-wrap:wrap}
+.bonus-tag{font-size:.8rem;color:var(--deep);background:#e9dcff;padding:.05rem .42rem;border-radius:.22rem}
+.bonus-arrow{margin-inline-start:auto}
