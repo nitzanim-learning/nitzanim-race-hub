@@ -84,7 +84,7 @@ function radar(s){
   return `<section class="station"><div class="station-top"><span class="pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span><span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="התקדמות הקבוצה"></progress></section>`;
 }
 function board(s){
-  const clue = s.clue === null ? `<div><div class="eyebrow">האיתות ששלחת</div><h2>שחקנית ${s.clueFor} סיימה</h2><p>המשיכי לעזור לקבוצה.</p></div><div class="clue-badge">✓</div>` : `<div><div class="eyebrow">האיתות שאת מעבירה</div><h2>לשחקנית ${s.clueFor}</h2><p>אות ${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}. הראי לה או אמרי מהו.</p></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`;
+  const clue = s.clue === null ? `<div class="handoff-done"><span aria-hidden="true">✓</span><h2>שחקנית ${s.clueFor} סיימה</h2></div>` : `<div class="handoff-top"><span class="eyebrow">הראי לה את האות</span><span class="handoff-step" dir="ltr">${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}</span></div><div class="handoff-route"><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div><div class="handoff-link" aria-hidden="true"><svg viewBox="0 0 56 20" focusable="false"><path d="M53 10H8m7-7-7 7 7 7"/></svg><span></span></div><div class="handoff-seat"><span class="handoff-number" aria-hidden="true">${s.clueFor}</span><h2>לשחקנית ${s.clueFor}</h2></div></div>`;
   let pad;
   if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><div class="receiver" id="receiver" aria-hidden="true"><div class="receiver-grid"></div><div class="portal"><span></span><span></span><b>✦</b></div><div class="receiver-label">גררי לכאן את הסמל שלך</div></div><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div><p class="tap-hint">אפשר גם להקיש על הסמל.</p>`;
   else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.</p>${button('נעילת החיבור','lock','','id="lock"')}`;
@@ -118,7 +118,8 @@ function debrief(s){
     <section class="panel stack">${s.host?button(won?'משחק נוסף, באותו החדר':'מעבר לסבב הבא',won?'again':'next','','id="advance"'):won?'<p>כדי לשחק שוב עם אותה הקבוצה, חכי שמנהלת החדר תפתח משחק נוסף.</p>':'<p>מחכות שמנהלת החדר תעביר את כולן לסבב הבא.</p>'}<p class="error" id="error" hidden></p>${won?'<a class="control secondary" href="../index.html">חזרה למפת המרוץ</a>':''}</section></div>`;
 }
 function titleKey(s){ return s?`${s.phase}/${s.stage}`:'home'; }
-let paintedKey = '';
+let paintedKey = '', freshClueKey = '';
+function clueKey(s){ return s?.phase==='play'&&s.clue!==null?`${s.code}/${s.run}/${s.stage}/${s.clueFor}/${s.players.find(p=>p.idx===s.clueFor)?.step}/${s.clue}`:''; }
 function paint(force=false){
   const version=room?`${room.code}/${room.rev}/${room.phase}/${room.stage}/${room.me}/${room.step}/${room.clue}`:'home';
   if((force||version!==lastVersion)&&!gesture){
@@ -129,6 +130,9 @@ function paint(force=false){
     if(node('relaxed')) node('relaxed').addEventListener('change',e=>{ relaxed=e.target.checked; });
     if(!first && paintedKey!==key){ node('screen-title').focus({preventScroll:true}); window.scrollTo(0,0); }
     else if(focusId) node(focusId)?.focus({preventScroll:true});
+    const clueCard=app.querySelector('.clue');
+    if(clueCard&&freshClueKey&&freshClueKey===clueKey(room))clueCard.dataset.fresh='true';
+    freshClueKey='';
     paintedKey=key;
     lastVersion=version;
     app.setAttribute('aria-busy','false');
@@ -179,10 +183,11 @@ function changed(s){
   const newClue=old?.phase==='play'&&s.phase==='play'&&s.clue!==null&&(old.clue!==s.clue||old.players.find(p=>p.idx===s.clueFor)?.step!==s.players.find(p=>p.idx===s.clueFor)?.step);
   const grew=old?.phase==='play'&&s.phase==='play'&&old.stage===s.stage&&s.players.some((p,i)=>p.step>(old.players[i]?.step||0)||(p.locked&&!old.players[i]?.locked));
   if(newClue) say(`איתות לשחקנית ${s.clueFor}: ${G[s.clue][0]}`);
+  if(clueKey(s)!==clueKey(old))freshClueKey=clueKey(s);
   room=s;clockBase={server:Date.parse(s.serverTime),local:performance.now()};
   store.set('room',room.code);setupSocket(room.topic);paint();
-  const clueCard=app.querySelector('.clue'), radarCard=app.querySelector('.station');
-  if(newClue&&clueCard)clueCard.dataset.fresh='true';if(grew&&radarCard)radarCard.dataset.gain='true';
+  const radarCard=app.querySelector('.station');
+  if(grew&&radarCard)radarCard.dataset.gain='true';
   return true;
 }
 function leaveLocal(){ room=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
