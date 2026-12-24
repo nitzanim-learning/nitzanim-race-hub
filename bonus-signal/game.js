@@ -1,0 +1,239 @@
+import { configured, rpc, subscribe } from './transport.js';
+const app = document.querySelector('#app');
+const announce = document.querySelector('#announce');
+const connection = document.querySelector('#connection');
+const query = new URL(location.href);
+const cleanCode = (value) => String(value || '').toUpperCase().replace(/[^ACDEFHJKMNPRTUVWXY3479]/g,'').slice(0,5);
+const invite = cleanCode(query.searchParams.get('room'));
+const store = {
+  get(key){ try { return sessionStorage.getItem(`nitz-signal:${key}`); } catch { return ''; } },
+  set(key,value){ try { if (value) sessionStorage.setItem(`nitz-signal:${key}`,value); else sessionStorage.removeItem(`nitz-signal:${key}`); } catch { /* play continues in memory */ } }
+};
+const uid = () => globalThis.crypto?.randomUUID?.();
+let token = store.get('token') || uid();
+store.set('token',token);
+let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
+let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
+let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
+const G = [
+  ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
+  ['כוכב','#ffdd9e','<path d="m16 2 3.6 9.8 10.4.4-8.2 6.5 2.8 10-8.6-5.7-8.6 5.7 2.8-10L2 12.2l10.4-.4Z"/>'],
+  ['ברק','#aaffdd','<path d="M18 2 5 18h10l-1 12 13-17H17z"/>'],
+  ['גל','#a9dcff','<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 12q4 5 8 0t8 0t10 0M3 21q4 5 8 0t8 0t10 0"/>'],
+  ['עלה','#d4f3a2','<path d="M26 4C7 3 3 11 8 21c7 7 21 2 18-17Z"/><path d="M5 27 20 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'],
+  ['יהלום','#ffc2d6','<path d="m16 2 12 14-12 14L4 16Z"/>']
+];
+const STAGES = ['איתות ראשון','ממסר קצה','מסלול ירחי','חיבור לרשת'];
+const errors = {
+  code:'הקוד צריך לכלול 5 אותיות באנגלית או ספרות. אפשר גם להדביק אותו.',
+  missing:'החדר לא נמצא, או שתוקפו פג. בדקי את הקוד או פתחי חדר חדש.',
+  full:'בחדר הזה כבר יש שש שחקניות. פתחו חדר נוסף למשחק נפרד.',
+  in_play:'המשחק כבר התחיל. בקשי ממנהלת החדר להחזיר את הקבוצה לחדר ההמתנה כדי לצרף אותך.',
+  seat:'המקום שלך כבר לא זמין בחדר. אם החדר פתוח, אפשר להצטרף שוב.',
+  few:'כדי להתחיל, צריכות להיות לפחות שתי שחקניות בחדר.',
+  host:'רק מי שפתחה את החדר יכולה לבצע את הפעולה הזאת.',
+  network:'לא קיבלנו תשובה מהשרת. בדקי את החיבור ונסי שוב.',
+  disabled:'המשחק עוד לא חובר לשרת חדרים. בינתיים אי אפשר לפתוח חדר או להצטרף.',
+  busy:'לא הצלחנו לפתוח חדר כרגע. נסי שוב בעוד רגע.'
+};
+const glyph = id => `<svg class="glyph" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">${G[id][2]}</svg>`;
+function node(id){ return document.getElementById(id); }
+function button(label,action,kind='',opts=''){ return `<button class="control ${kind}" type="button" data-action="${action}" ${opts}>${label}</button>`; }
+function setStatus(){
+  const state = networkOkay===false ? 'offline' : room && socketLive ? 'live' : 'neutral';
+  connection.dataset.status=state;
+  connection.lastElementChild.textContent = state==='offline' ? 'מתחברות מחדש' : state==='live' ? 'חדר חי' : room ? 'חדר משותף' : 'משימת בונוס';
+}
+function home(){
+  return `<div class="stack">
+    <section class="hero" aria-labelledby="screen-title">
+      <div class="art"><span class="art-tag" aria-hidden="true">NITZANIM / SIGNAL CONTROL</span></div>
+      <div class="hero-copy"><div class="eyebrow">משימת בונוס / 2 עד 6 טלפונים</div>
+        <h1 id="screen-title" tabindex="-1">מבצע אות</h1><p>רשת השידור נקטעה. לכל אחת יש חלק מהפתרון. חברו את האותות והחזירו את הרשת לפעולה.</p>
+      </div>
+    </section>
+    <div class="stack home-columns">
+      <section class="panel home-controls" aria-label="פתיחה והצטרפות למשחק">
+        ${button('פתיחת חדר חדש','create','','id="create"')}
+        <label class="relaxed"><input id="relaxed" type="checkbox" ${relaxed ? 'checked' : ''}> לשחק בלי אתגר זמן</label>
+        <hr class="rule">
+        <form class="home-form" id="join-form"><label for="code-input">כבר יש לכן חדר?</label><input id="code-input" class="code-input" dir="ltr" value="${codeInput}" placeholder="הקלידי קוד חדר" maxlength="8" spellcheck="false" autocapitalize="characters" autocomplete="off" required><button type="submit" class="control secondary" id="join">הצטרפות</button></form>
+        <p class="error" id="error" hidden></p>
+      </section>
+      <section class="brief"><div class="eyebrow">תדריך של חצי דקה</div><h2>איך משחקות?</h2><ol class="intro-list"><li>אחת פותחת חדר ושולחת את הקוד לקבוצה.</li><li>כל אחת מקבלת איתות עבור שחקנית אחרת. הראו לה אותו או אמרו לה מה הסמל.</li><li>קבלו את האיתות שלכן מהקבוצה והקישו עליו. הצליחו ביחד כדי להדליק את הרשת.</li></ol></section>
+    </div>
+  </div>`;
+}
+function lobby(s){
+  const n=s.players.length;
+  return `<div class="stack"><section class="panel stack">
+    <div class="room-head"><div><div class="eyebrow">מבצע אות / חדר המתנה</div><h1 id="screen-title" tabindex="-1">הקבוצה מתאספת</h1><p>את מספר ${s.me}. כל שחקנית משתמשת בטלפון משלה.</p></div></div>
+    <div class="lobby-bracket"><div class="room-code" aria-label="קוד החדר: ${s.code}">${s.code}</div><div class="actions">${button('העתקת קוד','copy','secondary small','id="copy"')}${button('שיתוף קישור','share','secondary small','id="share"')}</div></div>
+    <div><h2>בחדר עכשיו: ${n} מתוך 6</h2>${crew(s,true)}</div>
+    ${s.host ? `${button('מתחילות באימון','start','','id="start"'+(n<2?' disabled':''))}<p>${n<2 ? 'מחכות לעוד שחקנית אחת לפחות.' : 'כדאי לחכות עד שכולן יופיעו כאן. אחרי ההתחלה אי אפשר להצטרף.'}</p>` : '<p>מחכות שמי שפתחה את החדר תתחיל את האימון.</p>'}
+    <p class="error" id="error" hidden></p>
+    ${button(s.host?'חזרה למסך הבית':'יציאה מהחדר','leave','quiet small','id="leave"')}
+    </section><section class="brief"><div class="eyebrow">לפני שמתחילות</div><p>שבו קרוב כדי שתוכלו להראות זו לזו את המסך או למסור את האיתות בקול. אין צורך בשמות, בהרשמה או בהפעלת מיקרופון.</p></section></div>`;
+}
+function crew(s,lobby=false){
+  return `<ul class="crew-list">${s.players.map(p=>`<li data-me="${p.idx===s.me}"><strong>${p.idx===s.me?'את · ':''}מס׳ ${p.idx}</strong>${lobby ? (s.host&&p.idx!==s.me?`<button class="control quiet small" data-action="remove" data-value="${p.idx}" id="remove${p.idx}" type="button" aria-label="הסרת שחקנית מספר ${p.idx}">הסרה</button>`:'') : `<small>${p.locked?'נעולה':`${p.step}/${s.slots}`}</small><div class="pips" data-done="${p.step===s.slots}" aria-hidden="true">${'●'.repeat(p.step)}${'○'.repeat(s.slots-p.step)}</div>`}</li>`).join('')}</ul>`;
+}
+function radar(s){
+  const complete=s.players.reduce((a,p)=>a+p.step+(p.locked?1:0),0), goal=s.players.length*(s.slots+(s.stage===3?1:0));
+  return `<section class="station"><div class="station-top"><span class="pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span><span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="התקדמות הקבוצה"></progress></section>`;
+}
+function board(s){
+  const clue = s.clue === null ? `<div><div class="eyebrow">האיתות ששלחת</div><h2>שחקנית ${s.clueFor} סיימה</h2><p>המשיכי לעזור לקבוצה.</p></div><div class="clue-badge">✓</div>` : `<div><div class="eyebrow">האיתות שאת מעבירה</div><h2>לשחקנית ${s.clueFor}</h2><p>אות ${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}. הראי לה או אמרי מהו.</p></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`;
+  let pad;
+  if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><p>בקשי מהקבוצה את הסמל שמתאים לך.</p><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div>`;
+  else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.</p>${button('נעילת החיבור','lock','','id="lock"')}`;
+  else pad=`<h2>${s.locked?'החיבור נעול':'הממסר שלך מוכן'}</h2><p>העבירי את האיתות למי שעדיין משחקת. עוברים שלב כשכולן מסיימות.</p>`;
+  return `<div class="stack"><div class="room-head"><div><div class="eyebrow">מבצע אות / את שחקנית ${s.me}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
+    ${radar(s)}
+    <div class="board"><section class="pad" aria-label="האיתות שלך">${pad}</section><section class="clue" aria-label="האיתות שאת מעבירה">${clue}</section></div>
+    <section class="crew"><h2>מצב הקבוצה</h2>${crew(s)}</section><p class="error" id="error" hidden></p>
+    ${s.host?'<details class="brief"><summary>ניהול החדר</summary><p>אם טלפון התנתק, פתחו שוב את העמוד באותה לשונית. אם הוא לא חוזר, אפשר להתחיל מחדש ולהסיר אותו בחדר ההמתנה.</p>'+button('חזרה לחדר ההמתנה','reset','quiet','id="reset"')+'</details>':''}
+    </div>`;
+}
+function debrief(s){
+  const won=s.phase==='win';
+  const medals='✦'.repeat(s.medals)+'◇'.repeat(3-s.medals);
+  return `<div class="stack"><section class="hero"><div class="art decisive"><span class="art-tag" aria-hidden="true">SIGNAL / ${won?'RESTORED':'RECEIVED'}</span></div><div class="hero-copy debrief"><div class="eyebrow">${won?'מבצע אות / משימה הושלמה':s.stage===0?'האימון הושלם':`סבב ${s.stage} מתוך 3 הושלם`}</div><h1 id="screen-title" tabindex="-1">${won?'הרשת חזרה!':'האות התקבל!'}</h1><p>${won?'כל אחת העבירה את האות שלה. ביחד חיברתן את הרשת.':s.stage===0?'עכשיו כשהכרתן את הלוח, מתחילות במשימה.':'כולן העבירו את האיתות. בסבב הבא תצטרכו להעביר רצף ארוך יותר.'}</p>${won&&s.timed?`<div class="prize" aria-hidden="true">${medals}</div><p>אותות בזמן: ${s.medals} מתוך 3. המשימה הושלמה בכל מקרה!</p>`:''}</div></section>
+    <section class="panel stack">${s.host?button(won?'משחק נוסף, באותו החדר':'מעבר לסבב הבא',won?'again':'next','','id="advance"'):won?'<p>כדי לשחק שוב עם אותה הקבוצה, חכי שמנהלת החדר תפתח משחק נוסף.</p>':'<p>מחכות שמנהלת החדר תעביר את כולן לסבב הבא.</p>'}<p class="error" id="error" hidden></p>${won?'<a class="control secondary" href="../index.html">חזרה למפת המרוץ</a>':''}</section></div>`;
+}
+function titleKey(s){ return s?`${s.phase}/${s.stage}`:'home'; }
+let paintedKey = '';
+function paint(force=false){
+  const version=room?`${room.code}/${room.rev}/${room.phase}/${room.stage}/${room.me}/${room.step}/${room.clue}`:'home';
+  if(force||version!==lastVersion){
+    const focusId=document.activeElement?.id, key=titleKey(room), first=paintedKey==='';
+    app.innerHTML=!room?home():room.phase==='lobby'?lobby(room):room.phase==='play'?board(room):debrief(room);
+    for(const target of app.querySelectorAll('.art,.station')) target.prepend(document.querySelector('#art').content.cloneNode(true));
+    if(node('code-input')) node('code-input').addEventListener('input',e=>{ codeInput=cleanCode(e.target.value); e.target.value=codeInput; });
+    if(node('relaxed')) node('relaxed').addEventListener('change',e=>{ relaxed=e.target.checked; });
+    if(!first && paintedKey!==key){ node('screen-title').focus({preventScroll:true}); window.scrollTo(0,0); }
+    else if(focusId) node(focusId)?.focus({preventScroll:true});
+    paintedKey=key;
+    lastVersion=version;
+    app.setAttribute('aria-busy','false');
+  }
+  const error=node('error');
+  if(error){ error.hidden=!reason;error.textContent=reason; }
+  const output=node('feedback');
+  if(output){ output.textContent=feedback; output.classList.toggle('good',feedback==='האות נקלט!'); }
+  for(const key of app.querySelectorAll('.key')){
+    if(Number(key.dataset.value)===lastKey&&feedback) key.dataset.state=feedback==='האות נקלט!'?'correct':'wrong';
+    else delete key.dataset.state;
+  }
+  for(const el of app.querySelectorAll('[data-action], #join')){
+    const action=el.dataset.action;
+    el.disabled=action==='start'&&room.players.length<2 || pending || !token || (!configured && ['create',undefined].includes(action));
+  }
+  setStatus(); tick();
+}
+function tick(){
+  const el=node('clock'); if(!el||!room) return;
+  const remaining=room.deadline?Math.ceil((Date.parse(room.deadline)-(clockBase?.server+(performance.now()-clockBase?.local)))/1000):null;
+  const value=remaining===null?'בלי שעון':remaining>0?`${remaining} שנ׳ לאתגר הזמן`:'אפשר להמשיך גם בלי שעון';
+  if(el.textContent!==value) el.textContent=value;
+}
+let lastAnnouncement=0;
+function say(value){
+  const event=++lastAnnouncement;
+  announce.textContent='';
+  requestAnimationFrame(()=>{ if(event===lastAnnouncement) announce.textContent=value; });
+}
+function setupSocket(next){
+  if(topic===next) return;
+  topic=next; stop?.();stop=null;socketLive=false;
+  const req=++socketRequest;
+  if(!topic) return;
+  subscribe(topic,()=>{ if(req===socketRequest) scheduleRead(); },(live)=>{
+    if(req!==socketRequest)return; socketLive=live;setStatus();if(live)scheduleRead();
+  }).then(close=>{ if(req===socketRequest)stop=close; else close(); })
+    .catch(()=>{ if(req===socketRequest){ socketLive=false;setStatus(); } });
+}
+function changed(s){
+  if(room?.code===s.code&&s.rev<room.rev) return false;
+  const old=room;
+  if(old?.run!==s.run||old?.stage!==s.stage){feedback='';lastKey=null;}
+  const newClue=old?.phase==='play'&&s.phase==='play'&&s.clue!==null&&(old.clue!==s.clue||old.players.find(p=>p.idx===s.clueFor)?.step!==s.players.find(p=>p.idx===s.clueFor)?.step);
+  const grew=old?.phase==='play'&&s.phase==='play'&&old.stage===s.stage&&s.players.some((p,i)=>p.step>(old.players[i]?.step||0)||(p.locked&&!old.players[i]?.locked));
+  if(newClue) say(`איתות לשחקנית ${s.clueFor}: ${G[s.clue][0]}`);
+  room=s;clockBase={server:Date.parse(s.serverTime),local:performance.now()};
+  store.set('room',room.code);setupSocket(room.topic);paint();
+  const clueCard=app.querySelector('.clue'), radarCard=app.querySelector('.station');
+  if(newClue&&clueCard)clueCard.dataset.fresh='true';if(grew&&radarCard)radarCard.dataset.gain='true';
+  return true;
+}
+function leaveLocal(){ room=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
+async function call(action,opts={}){
+  return rpc({p_action:action,p_token:token,p_code:opts.code||room?.code||null,p_rev:opts.rev??null,p_symbol:opts.symbol??null,p_timed:!relaxed,p_run:room?.run||null});
+}
+function scheduleRead(){
+  if(pendingRefresh) return;
+  pendingRefresh=setTimeout(()=>{pendingRefresh=0;void read();},100);
+}
+async function read(code=room?.code){
+  if(!code||!token||!configured) return;
+  if(querying||pending){ rerun=true;return; }
+  querying=true;lastRead=Date.now();
+  const gen=roomGeneration;
+  try{
+    const s=await call('read',{code});if(gen!==roomGeneration)return;
+    networkOkay=true;
+    if(s.error){ reason=errors[s.error]||errors.network; codeInput=code;leaveLocal();say(reason); }
+    else changed(s);
+  }catch{ if(gen===roomGeneration){ networkOkay=false;if(!room){ reason=errors.network;paint(); }else setStatus(); } }
+  finally{ querying=false;if(rerun){rerun=false;scheduleRead();} }
+}
+function onFailure(key){ reason=errors[key]||errors.network; say(reason); }
+async function mutate(action,opts={}){
+  if(pending||!configured||!token) return;
+  if(action==='create'||action==='join') roomGeneration++;
+  pending=true;reason='';feedback='';lastKey=null;paint();
+  const before=room;
+  try{
+    const s=await call(action,opts);networkOkay=true;
+    if(s.error) onFailure(s.error);
+    else if(s.left){leaveLocal();}
+    else {
+      changed(s);
+      if(action==='pick'&&s.feedback&&before?.stage===room?.stage&&room?.phase==='play'){
+        feedback=s.feedback==='correct'?'האות נקלט!':'זה לא האות. בדקי שוב עם הקבוצה.'; lastKey=opts.symbol; say(feedback);
+      }
+    }
+  }catch{ networkOkay=false;onFailure('network'); }
+  finally{ pending=false;paint();if(rerun){rerun=false;scheduleRead();} }
+}
+app.addEventListener('submit',event=>{
+  if(event.target.id!=='join-form')return;
+  event.preventDefault();if(codeInput.length!==5){onFailure('code');paint();return;}
+  void mutate('join',{code:codeInput});
+});
+app.addEventListener('click',async event=>{
+  const target=event.target.closest('[data-action]');if(!target)return;
+  const action=target.dataset.action;
+  if(action==='copy'||action==='share'){
+    const link=new URL('./',location.href);link.searchParams.set('room',room.code);
+    try{
+      if(action==='share'&&navigator.share) await navigator.share({title:'מבצע אות',text:'מצטרפות למשחק הבונוס',url:link.href});
+      else{await navigator.clipboard.writeText(action==='share'?link.href:room.code);say(action==='share'?'הקישור הועתק':'הקוד הועתק');target.textContent=action==='share'?'הקישור הועתק':'הקוד הועתק';setTimeout(()=>{if(target.isConnected)target.textContent=action==='share'?'שיתוף קישור':'העתקת קוד';},2000);}
+    }catch(error){if(error.name!=='AbortError'){ reason=`לא הצלחנו להעתיק אוטומטית. אפשר למסור את הקוד ${room.code}.`;say(reason);paint(); }}
+    return;
+  }
+  if(action==='leave'&&room?.host){leaveLocal();return;}
+  const symbol=['pick','remove'].includes(action)?Number(target.dataset.value):null;
+  if(action==='reset'&&!window.confirm('להחזיר את כולן לחדר ההמתנה ולהתחיל את המשחק מחדש?'))return;
+  const rev=action==='pick'?room.stage*10+room.step:action==='lock'?33:action==='next'?room.stage:null;
+  void mutate(action,{symbol,rev});
+});
+window.addEventListener('online',()=>{scheduleRead();});
+window.addEventListener('offline',()=>{ networkOkay=false; setStatus(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden)scheduleRead(); });
+setInterval(tick,250);
+setInterval(()=>{ if(!document.hidden && (!socketLive||Date.now()-lastRead>=12_000)) void read(); },3000);
+if(!configured||!token) reason=errors.disabled;
+paint();
+const savedCode=cleanCode(store.get('room'));
+if(savedCode&&(!invite||invite===savedCode)) void read(savedCode);
