@@ -14,6 +14,7 @@ let token = store.get('token') || uid();
 store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
+let gesture = null, skipPointerClick = false;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
   ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
@@ -85,12 +86,12 @@ function radar(s){
 function board(s){
   const clue = s.clue === null ? `<div><div class="eyebrow">האיתות ששלחת</div><h2>שחקנית ${s.clueFor} סיימה</h2><p>המשיכי לעזור לקבוצה.</p></div><div class="clue-badge">✓</div>` : `<div><div class="eyebrow">האיתות שאת מעבירה</div><h2>לשחקנית ${s.clueFor}</h2><p>אות ${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}. הראי לה או אמרי מהו.</p></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`;
   let pad;
-  if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><p>בקשי מהקבוצה את הסמל שמתאים לך.</p><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div>`;
+  if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><div class="receiver" id="receiver" aria-hidden="true"><div class="receiver-grid"></div><div class="portal"><span></span><span></span><b>✦</b></div><div class="receiver-label">גררי לכאן את הסמל שלך</div></div><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div><p class="tap-hint">אפשר גם להקיש על הסמל.</p>`;
   else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.</p>${button('נעילת החיבור','lock','','id="lock"')}`;
   else pad=`<h2>${s.locked?'החיבור נעול':'הממסר שלך מוכן'}</h2><p>העבירי את האיתות למי שעדיין משחקת. עוברים שלב כשכולן מסיימות.</p>`;
   return `<div class="stack"><div class="room-head"><div><div class="eyebrow">מבצע אות / את שחקנית ${s.me}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
     ${radar(s)}
-    <div class="board"><section class="pad" aria-label="האיתות שלך">${pad}</section><section class="clue" aria-label="האיתות שאת מעבירה">${clue}</section></div>
+    <div class="board"><section class="clue" aria-label="האיתות שאת מעבירה">${clue}</section><section class="pad" aria-label="האיתות שלך">${pad}</section></div>
     <section class="crew"><h2>מצב הקבוצה</h2>${crew(s)}</section><p class="error" id="error" hidden></p>
     ${s.host?'<details class="brief"><summary>ניהול החדר</summary><p>אם טלפון התנתק, פתחו שוב את העמוד באותה לשונית. אם הוא לא חוזר, אפשר להתחיל מחדש ולהסיר אותו בחדר ההמתנה.</p>'+button('חזרה לחדר ההמתנה','reset','quiet','id="reset"')+'</details>':''}
     </div>`;
@@ -105,7 +106,7 @@ function titleKey(s){ return s?`${s.phase}/${s.stage}`:'home'; }
 let paintedKey = '';
 function paint(force=false){
   const version=room?`${room.code}/${room.rev}/${room.phase}/${room.stage}/${room.me}/${room.step}/${room.clue}`:'home';
-  if(force||version!==lastVersion){
+  if((force||version!==lastVersion)&&!gesture){
     const focusId=document.activeElement?.id, key=titleKey(room), first=paintedKey==='';
     app.innerHTML=!room?home():room.phase==='lobby'?lobby(room):room.phase==='play'?board(room):debrief(room);
     for(const target of app.querySelectorAll('.art,.station')) target.prepend(document.querySelector('#art').content.cloneNode(true));
@@ -129,6 +130,8 @@ function paint(force=false){
     const action=el.dataset.action;
     el.disabled=action==='start'&&room.players.length<2 || pending || !token || (!configured && ['create',undefined].includes(action));
   }
+  if(node('receiver')&&feedback) node('receiver').dataset.response=feedback==='האות נקלט!'?'correct':'wrong';
+  else if(node('receiver')) delete node('receiver').dataset.response;
   setStatus(); tick();
 }
 function tick(){
@@ -155,6 +158,7 @@ function setupSocket(next){
 }
 function changed(s){
   if(room?.code===s.code&&s.rev<room.rev) return false;
+  if(gesture&&(s.run!==room?.run||s.stage!==room?.stage||s.phase!==room?.phase||s.step!==room?.step)) dropGesture();
   const old=room;
   if(old?.run!==s.run||old?.stage!==s.stage){feedback='';lastKey=null;}
   const newClue=old?.phase==='play'&&s.phase==='play'&&s.clue!==null&&(old.clue!==s.clue||old.players.find(p=>p.idx===s.clueFor)?.step!==s.players.find(p=>p.idx===s.clueFor)?.step);
@@ -211,9 +215,66 @@ app.addEventListener('submit',event=>{
   event.preventDefault();if(codeInput.length!==5){onFailure('code');paint();return;}
   void mutate('join',{code:codeInput});
 });
+function contains(el,x,y){
+  if(!el)return false;
+  const box=el.getBoundingClientRect();
+  return x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom;
+}
+function placeHalo(g,x,y){
+  g.orb.style.setProperty('--drag-x',`${x}px`);
+  g.orb.style.setProperty('--drag-y',`${y}px`);
+  const hit=contains(node('receiver'),x,y);
+  g.orb.dataset.over=String(hit);
+  if(node('receiver')) node('receiver').dataset.over=String(hit);
+}
+function dropGesture(){
+  const g=gesture;if(!g)return;
+  gesture=null;
+  g.orb?.remove();
+  delete g.button.dataset.grabbed;
+  if(node('receiver'))delete node('receiver').dataset.over;
+  if(g.button.hasPointerCapture(g.id))g.button.releasePointerCapture(g.id);
+  return g;
+}
+app.addEventListener('pointerdown',event=>{
+  const key=event.target.closest('.key');
+  if(!key||key.disabled||pending||gesture||event.button!==0||!event.isPrimary)return;
+  skipPointerClick=false;
+  gesture={id:event.pointerId,x:event.clientX,y:event.clientY,button:key,symbol:Number(key.dataset.value),moved:false,orb:null};
+  key.setPointerCapture(event.pointerId);
+});
+app.addEventListener('pointermove',event=>{
+  const g=gesture;if(!g||g.id!==event.pointerId)return;
+  if(!g.moved&&Math.hypot(event.clientX-g.x,event.clientY-g.y)>9){
+    g.moved=true;
+    g.button.dataset.grabbed='true';
+    g.orb=document.createElement('span');g.orb.className='drag-orb';g.orb.setAttribute('aria-hidden','true');
+    g.orb.style.setProperty('--symbol',G[g.symbol][1]);
+    g.orb.innerHTML=glyph(g.symbol);
+    document.body.append(g.orb);
+  }
+  if(g.moved)placeHalo(g,event.clientX,event.clientY);
+});
+app.addEventListener('pointerup',event=>{
+  const g=gesture;if(!g||g.id!==event.pointerId)return;
+  const x=event.clientX,y=event.clientY;
+  const hit=g.moved?contains(node('receiver'),x,y):contains(g.button,x,y);
+  dropGesture();skipPointerClick=true;
+  if(hit&&room?.phase==='play'&&room.step<room.slots){
+    void mutate('pick',{symbol:g.symbol,rev:room.stage*10+room.step});
+  }else if(g.moved){
+    paint();
+    const original=node(`key${g.symbol}`);
+    if(original){original.dataset.returning='true';original.addEventListener('animationend',()=>{delete original.dataset.returning;},{once:true});}
+  }else paint();
+});
+for(const name of ['pointercancel','lostpointercapture'])app.addEventListener(name,event=>{
+  if(gesture?.id===event.pointerId){dropGesture();paint();}
+});
 app.addEventListener('click',async event=>{
   const target=event.target.closest('[data-action]');if(!target)return;
   const action=target.dataset.action;
+  if(action==='pick'&&event.detail>0&&skipPointerClick){skipPointerClick=false;return;}
   if(action==='copy'||action==='share'){
     const link=new URL('./',location.href);link.searchParams.set('room',room.code);
     try{
