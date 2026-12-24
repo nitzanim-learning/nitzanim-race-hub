@@ -177,3 +177,31 @@ test('touch flight to central receiver, release outside without scoring, teammat
   expect(picks).toBe(1);
   await a.close();await b.close();
 });
+
+test('home practice accepts keyboard and touch without a network room',async({browser})=>{
+  const ctx=await browser.newContext({...devices['Pixel 7'],browserName:'chromium',reducedMotion:'reduce'});
+  const page=await ctx.newPage(), cdp=await ctx.newCDPSession(page);
+  let roomCalls=0;page.on('request',r=>{if(r.url().endsWith('/api/signal'))roomCalls++;});
+  await page.goto(game);
+  const chip=page.getByRole('button',{name:'שליחת ברק באימון'}), gate=page.locator('#demo-gate'), result=page.locator('#demo-result');
+  await chip.press('Enter');
+  await expect(result).toHaveText('האות נקלט!');
+  await expect(gate).toHaveAttribute('data-caught','true');
+  await page.locator('.demo-board').scrollIntoViewIfNeeded();
+  const a=await chip.boundingBox(), b=await gate.boundingBox();
+  const x=a.x+a.width/2,y=a.y+a.height/2,gx=b.x+b.width/2,gy=b.y+b.height/2;
+  const touch=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:3,radiusX:3,radiusY:3}]});
+  await touch('touchStart',x,y);await touch('touchMove',x,y-15);await touch('touchEnd');
+  await expect(result).toHaveText('נסי לשחרר מעל המשדר.');
+  await touch('touchStart',x,y);await touch('touchMove',gx,gy);
+  await expect(gate).toHaveAttribute('data-over','true');
+  await expect(result).toBeEmpty();
+  await capture(page,'09-home-practice-in-flight');
+  await touch('touchEnd');
+  await expect(result).toHaveText('האות נקלט!');
+  await expect(page.locator('.demo-orb')).toHaveCount(0);
+  expect(await gate.locator('span').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+  expect(roomCalls).toBe(0);
+  await withinViewport(page);await capture(page,'10-home-practice-caught');
+  await ctx.close();
+});
