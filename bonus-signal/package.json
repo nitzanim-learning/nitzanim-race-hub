@@ -1,0 +1,7 @@
+{
+  "name": "nitzanim-race-signal-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {"test":"playwright test", "test:sql":"bash tests/local-db.sh node --test tests/rules.test.mjs", "preview:signal":"bash tests/local-db.sh node tests/signal-server.mjs", "vendor:signal":"esbuild backend/realtime-source.mjs --bundle --minify --format=esm --target=es2020 --legal-comments=linked --outfile=realtime.js"},
+  "devDependencies": {"@playwright/test":"1.66.1","@supabase/realtime-js":"2.121.0","esbuild":"0.27.2","pg":"8.17.2"}
+}

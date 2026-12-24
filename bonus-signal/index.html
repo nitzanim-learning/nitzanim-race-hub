@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101127">
+  <title>מבצע אות | מרוץ יום הנערה</title>
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <header class="bar wrap">
+    <a class="brand" href="../index.html" aria-label="ניצנים, חזרה למפת המרוץ"><span class="brand-logo" aria-hidden="true">✳</span> ניצנים<span class="bar-divider"></span><span>מרוץ יום הנערה</span></a>
+    <span class="pill" id="connection"><i></i><span>משימת בונוס</span></span>
+  </header>
+  <main class="wrap" id="app" aria-busy="true">
+    <noscript><p>כדי לשחק, הפעילי JavaScript ופתחי את העמוד מחדש.</p></noscript>
+  </main>
+  <div id="announce" class="sr" role="status" aria-live="polite"></div>
+  <footer class="wrap foot"><span>מבצע אות <span aria-hidden="true">✷</span> ניצנים</span><a href="../index.html">למפת המרוץ</a></footer>
+  <template id="art">
+    <svg viewBox="0 0 720 316" class="signal-art" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="halo"><stop stop-color="#7352bf" stop-opacity=".47"/><stop offset="1" stop-color="#322667" stop-opacity="0"/></radialGradient>
+        <radialGradient id="planet" cx=".29" cy=".25" r=".83"><stop stop-color="#ffedb8"/><stop offset=".32" stop-color="#f5aa8b"/><stop offset=".72" stop-color="#ac5489"/><stop offset="1" stop-color="#51256e"/></radialGradient>
+        <linearGradient id="horizon" x2="0.4" y2="1"><stop stop-color="#100f25"/><stop offset="1" stop-color="#30204b"/></linearGradient>
+        <linearGradient id="orbit"><stop stop-color="#d79bfa" stop-opacity="0"/><stop offset=".46" stop-color="#d79bfa"/><stop offset="1" stop-color="#a1ffe0" stop-opacity=".2"/></linearGradient>
+        <pattern id="grid" width="44" height="34" patternUnits="userSpaceOnUse"><path d="M44 0H0V34" fill="none" stroke="#aa83ff" stroke-opacity=".14"/></pattern>
+        <clipPath id="orbClip"><circle cx="358" cy="143" r="75"/></clipPath>
+      </defs>
+      <rect width="720" height="316" fill="url(#horizon)"/>
+      <rect width="720" height="316" fill="url(#grid)" opacity=".55"/>
+      <ellipse cx="355" cy="145" rx="276" ry="141" fill="url(#halo)"/>
+      <g fill="#dcd0fe" opacity=".8"><circle cx="103" cy="58" r="2"/><circle cx="188" cy="162" r="2"/><circle cx="211" cy="79" r="1"/><circle cx="274" cy="52" r="2.2"/><circle cx="133" cy="205" r="1.5"/><circle cx="490" cy="50" r="2"/><circle cx="588" cy="92" r="2"/><circle cx="630" cy="208" r="1"/><circle cx="523" cy="210" r="2"/><circle cx="455" cy="242" r="1.4"/><circle cx="617" cy="117" r="1"/></g>
+      <g fill="none" stroke="#cbb0ff" stroke-width="1" opacity=".65"><path d="M484 89h24m-12-12v24M225 117h18m-9-9v18M581 179h18m-9-9v18M161 103h12m-6-6v12"/></g>
+      <g fill="none" stroke="url(#orbit)" transform="rotate(-16 358 143)"><ellipse cx="358" cy="143" rx="148" ry="86" opacity=".4"/><ellipse cx="358" cy="143" rx="184" ry="103" opacity=".55"/><ellipse cx="358" cy="143" rx="221" ry="119" opacity=".21"/></g>
+      <circle cx="358" cy="143" r="75" fill="url(#planet)" stroke="#ffd9b8" stroke-opacity=".48"/>
+      <g clip-path="url(#orbClip)" fill="none" opacity=".29"><path d="M283 105c37-30 70 34 150 4m-154 22c51-24 65 36 162 4m-162 17c52-17 71 37 160 9m-159 17c59-14 96 38 155 14m-155 12c46-14 89 35 154 22" stroke="#fff4bd" stroke-width="4"/><path d="M286 137c45-27 71 40 155 6m-151 43c55-11 97 42 149 13" stroke="#66285d" stroke-width="7"/></g>
+      <path d="M169 210q156 61 360-99" fill="none" stroke="url(#orbit)" stroke-width="1.5"/>
+      <path class="pulse-line" d="M169 210q156 61 360-99" fill="none" stroke="#b4ffdb" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 470"/>
+      <g stroke="#a6ffdb" fill="#18253e" stroke-width="2"><circle cx="166" cy="209" r="11"/><circle cx="529" cy="110" r="11"/><circle cx="166" cy="209" r="3" fill="#a6ffdb"/><circle cx="529" cy="110" r="3" fill="#a6ffdb"/></g>
+      <g fill="none" stroke="#8772c5" stroke-linejoin="round"><path d="M0 297l83-54 35 24 70-25 56 40 44-19 90 38 107-41 59 24 83-48 93 39v41H0z" fill="#16152d"/><path d="M0 307l47-22 60 4 33 13 44-12 111 24 150-14 89 14 82-44 104 17v29H0z" fill="#1c1836" opacity=".9"/></g>
+    </svg>
+  </template>
+</body>
+</html>
