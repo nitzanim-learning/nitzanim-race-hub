@@ -32,6 +32,10 @@ test('two independent phone sessions: live lobby, distinct clues, all three roun
   await capture(host,'02-lobby');
   await host.getByRole('button',{name:'מתחילות באימון'}).click();
   await expect(guest.getByRole('heading',{name:'איתות ראשון'})).toBeVisible({timeout:2200});
+  const relay=guest.locator('.handoff-route');
+  await expect(relay.locator('.handoff-number')).toHaveText('1');
+  await expect(relay.getByRole('heading',{name:'לשחקנית 1'})).toBeVisible();
+  expect(await relay.locator('.handoff-link span').evaluate(e=>getComputedStyle(e).animationName)).toBe('handoff-transit');
   const symbol=await readClue(guest);
   const wrong=(await host.locator('.key b').allTextContents()).find(s=>s!==symbol);
   await pick(host,wrong);
@@ -100,7 +104,13 @@ test('320px screen / 6 phones / separate rooms / explicit no-motion and no-time 
     const me=Number((await p.locator('.room-head .eyebrow').innerText()).match(/\d+/)[0]);
     return {p,target,me,symbol:await readClue(p)};
   }));
-  for(const v of views){expect(v.me).not.toBe(v.target);}
+  for(const v of views){
+    expect(v.me).not.toBe(v.target);
+    await expect(v.p.locator('.handoff-number')).toHaveText(String(v.target));
+    await withinViewport(v.p);
+  }
+  expect(await host.locator('.handoff-link span').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+  await capture(host,'08-handoff-320px');
   await Promise.all(views.map(v=>pick(v.p,views.find(other=>other.target===v.me).symbol)));
   await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
   for(let stage=1;stage<=3;stage++){
