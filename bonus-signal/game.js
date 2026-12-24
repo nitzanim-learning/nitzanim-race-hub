@@ -61,7 +61,10 @@ function home(){
         <form class="home-form" id="join-form"><label for="code-input">כבר יש לכן חדר?</label><input id="code-input" class="code-input" dir="ltr" value="${codeInput}" placeholder="הקלידי קוד חדר" maxlength="8" spellcheck="false" autocapitalize="characters" autocomplete="off" required><button type="submit" class="control secondary" id="join">הצטרפות</button></form>
         <p class="error" id="error" hidden></p>
       </section>
-      <section class="brief"><div class="eyebrow">תדריך של חצי דקה</div><h2>איך משחקות?</h2><ol class="intro-list"><li>אחת פותחת חדר ושולחת את הקוד לקבוצה.</li><li>כל אחת מקבלת איתות עבור שחקנית אחרת. הראו לה אותו או אמרו לה מה הסמל.</li><li>קבלו את האיתות שלכן מהקבוצה והקישו עליו. הצליחו ביחד כדי להדליק את הרשת.</li></ol></section>
+      <section class="brief demo" aria-labelledby="demo-title"><div class="eyebrow">אימון מהיר · בלי חדר</div><h2 id="demo-title">נסי להעביר אות</h2>
+        <div class="demo-board"><button class="demo-chip" id="demo-chip" type="button" aria-describedby="demo-tip" aria-label="שליחת ברק באימון">${glyph(2)}</button><span class="demo-arrow" aria-hidden="true">←</span><div class="demo-gate" id="demo-gate" aria-hidden="true"><span>✦</span></div></div>
+        <p class="demo-tip" id="demo-tip">גררי את הברק למשדר או הקישי עליו.</p><p class="demo-result" id="demo-result" role="status"></p><p class="demo-team">בחדר כולן מקבלות סמל להעביר לחברה.</p>
+      </section>
     </div>
   </div>`;
 }
@@ -256,6 +259,45 @@ function dropGesture(){
   if(g.button.hasPointerCapture(g.id))g.button.releasePointerCapture(g.id);
   return g;
 }
+let demoDrag = null, skipDemoClick = false;
+function demoFeedback(ok){
+  const gate=node('demo-gate'), result=node('demo-result');if(!gate||!result)return;
+  gate.dataset.caught=result.dataset.ok=String(ok);result.textContent=ok?'האות נקלט!':'נסי לשחרר מעל המשדר.';
+}
+function endDemo(event,commit){
+  if(demoDrag?.id!==event.pointerId)return;
+  const g=demoDrag;demoDrag=null;
+  g.orb?.remove();delete g.button.dataset.grabbed;
+  const gate=node('demo-gate');if(gate)delete gate.dataset.over;
+  if(g.button.hasPointerCapture(g.id))g.button.releasePointerCapture(g.id);
+  if(g.moved){skipDemoClick=true;if(commit)demoFeedback(contains(gate,event.clientX,event.clientY));}
+}
+app.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('#demo-chip');if(!button||demoDrag||event.button!==0||!event.isPrimary)return;
+  skipDemoClick=false;demoDrag={id:event.pointerId,x:event.clientX,y:event.clientY,button,moved:false};
+  button.setPointerCapture(event.pointerId);
+});
+app.addEventListener('pointermove',event=>{
+  const g=demoDrag;if(!g||g.id!==event.pointerId)return;
+  if(!g.moved&&Math.hypot(event.clientX-g.x,event.clientY-g.y)>9){
+    g.moved=true;g.button.dataset.grabbed='true';
+    g.orb=document.createElement('span');g.orb.className='drag-orb demo-orb';g.orb.setAttribute('aria-hidden','true');g.orb.style.setProperty('--symbol',G[2][1]);g.orb.innerHTML=glyph(2);document.body.append(g.orb);
+    if(node('demo-gate'))delete node('demo-gate').dataset.caught;
+    if(node('demo-result'))node('demo-result').textContent='';
+  }
+  if(g.moved){
+    const over=contains(node('demo-gate'),event.clientX,event.clientY);const gate=node('demo-gate');
+    if(gate)gate.dataset.over=String(over);g.orb.dataset.over=String(over);
+    g.orb.style.setProperty('--drag-x',`${event.clientX}px`);g.orb.style.setProperty('--drag-y',`${event.clientY}px`);
+  }
+});
+app.addEventListener('pointerup',event=>endDemo(event,true));
+for(const name of ['pointercancel','lostpointercapture']) app.addEventListener(name,event=>endDemo(event,false));
+app.addEventListener('click',event=>{
+  if(!event.target.closest('#demo-chip'))return;
+  if(event.detail>0&&skipDemoClick){skipDemoClick=false;return;}
+  demoFeedback(true);
+});
 app.addEventListener('pointerdown',event=>{
   const key=event.target.closest('.key');
   if(!key||key.disabled||pending||gesture||event.button!==0||!event.isPrimary)return;
