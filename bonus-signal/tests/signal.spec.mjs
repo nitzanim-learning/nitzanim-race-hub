@@ -55,8 +55,16 @@ test('two independent phone sessions: live lobby, distinct clues, all three roun
     }
     if(stage<3){await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();await expect(guest.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();}
     else {
+      await guest.emulateMedia({reducedMotion:'reduce'});
       await Promise.all([host.getByRole('button',{name:'נעילת החיבור'}).click(),guest.getByRole('button',{name:'נעילת החיבור'}).click()]);
       for(const p of [host,guest]){await expect(p.getByRole('heading',{name:'הרשת חזרה!'})).toBeVisible();await expect(p.getByText('אותות בזמן: 3 מתוך 3.')).toBeVisible();}
+      await expect(host.locator('.restored-seat')).toHaveCount(2);
+      await expect(guest.locator('.restored-seat')).toHaveCount(2);
+      await expect(host.locator('.restored-seat[data-you=true] text')).toHaveText('1');
+      await expect(guest.locator('.restored-seat[data-you=true] text')).toHaveText('2');
+      expect(await host.locator('.restored-wave').evaluate(e=>getComputedStyle(e).animationName)).toBe('restore-wave');
+      expect(await guest.locator('.restored-wave').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+      await withinViewport(host);await withinViewport(guest);
       await capture(host,'05-finish');
     }
   }
@@ -95,8 +103,21 @@ test('320px screen / 6 phones / separate rooms / explicit no-motion and no-time 
   for(const v of views){expect(v.me).not.toBe(v.target);}
   await Promise.all(views.map(v=>pick(v.p,views.find(other=>other.target===v.me).symbol)));
   await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
-  await host.getByRole('button',{name:'מעבר לסבב הבא'}).click();
-  await expect(host.locator('#clock')).toHaveText('בלי שעון');
+  for(let stage=1;stage<=3;stage++){
+    await host.getByRole('button',{name:'מעבר לסבב הבא'}).click();
+    await Promise.all(roster.map(p=>expect(p.locator('.station-top')).toContainText(`סבב ${stage} מתוך 3`)));
+    await expect(host.locator('#clock')).toHaveText('בלי שעון');
+    for(let beat=0;beat<stage;beat++){
+      const clues=await Promise.all(roster.map(async p=>({target:Number((await p.locator('.clue h2').innerText()).match(/\d+/)[0]),symbol:await readClue(p)})));
+      await Promise.all(views.map(({p,me})=>pick(p,clues.find(c=>c.target===me).symbol)));
+      if(beat+1<stage) await Promise.all(roster.map(p=>expect(p.locator('.crew-list small').filter({hasText:`${beat+1}/${stage}`})).toHaveCount(6)));
+    }
+    if(stage===3) await Promise.all(roster.map(p=>p.getByRole('button',{name:'נעילת החיבור'}).click()));
+    await Promise.all(roster.map(p=>expect(p.getByRole('heading',{name:stage===3?'הרשת חזרה!':'האות התקבל!'})).toBeVisible()));
+  }
+  await expect(host.locator('.restored-seat')).toHaveCount(6);
+  expect(await host.locator('.restored-wave').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+  await withinViewport(host);await capture(host,'07-final-six-reduced-motion');
   for(const ctx of contexts)await ctx.close();
 });
 
