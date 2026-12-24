@@ -205,3 +205,61 @@ test('home practice accepts keyboard and touch without a network room',async({br
   await withinViewport(page);await capture(page,'10-home-practice-caught');
   await ctx.close();
 });
+
+test('one phone can play all rounds, lock, replay, and exit with no room calls',async({browser})=>{
+  const context=await browser.newContext({viewport:{width:320,height:640},hasTouch:true,isMobile:true});
+  const page=await context.newPage(), requests=[], errors=[];
+  page.on('request',r=>{if(r.url().includes('/api/signal'))requests.push(r.method());});
+  page.on('websocket',ws=>requests.push(ws.url()));
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(game);
+  await withinViewport(page);await capture(page,'11-solo-entry');
+  await page.getByRole('button',{name:'משחק לבד',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'איתות ראשון'})).toBeVisible();
+  await expect(page.getByLabel('האות הבא שלך')).toBeVisible();
+  await expect(page.locator('.room-code, .crew-list')).toHaveCount(0);
+  const clue=await readClue(page);
+  const wrong=(await page.locator('.key b').allTextContents()).find(x=>x!==clue);
+  await page.getByRole('button',{name:wrong,exact:true}).tap();
+  await expect(page.locator('#feedback')).toContainText('זה לא האות');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value','0');
+  await capture(page,'12-solo-first-signal');
+  const cdp=await context.newCDPSession(page);
+  const key=page.getByRole('button',{name:clue,exact:true}); await key.scrollIntoViewIfNeeded();
+  const [a,b]=await Promise.all([key.boundingBox(),page.locator('#receiver').boundingBox()]);
+  const touch=(type,r)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:r?[{x:r.x+r.width/2,y:r.y+r.height/2,id:7}]:[]});
+  await touch('touchStart',a);
+  await touch('touchMove',b);
+  await expect(page.locator('#receiver')).toHaveAttribute('data-over','true');
+  await touch('touchEnd');
+  await expect(page.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  for(let stage=1;stage<=3;stage++){
+    const advance=page.getByRole('button',{name:'מעבר לסבב הבא'});
+    if(stage===1)await advance.press('Enter');
+    else await advance.tap();
+    await expect(page.locator('#clock')).toContainText('לאתגר הזמן');
+    for(let step=0;step<stage;step++){
+      await expect(page.locator('.handoff-step')).toHaveText(`${step+1}/${stage}`);
+      await page.getByRole('button',{name:await readClue(page),exact:true}).press('Enter');
+    }
+    if(stage<3) await expect(page.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  }
+  await page.getByRole('button',{name:'נעילת החיבור'}).tap();
+  await expect(page.getByRole('heading',{name:'הרשת חזרה!'})).toBeVisible();
+  await expect(page.getByText('אותות בזמן: 3 מתוך 3.')).toBeVisible();
+  for(const name of ['ניצנים, חזרה למפת המרוץ','למפת המרוץ','חזרה למפת המרוץ']){
+    await expect(page.getByRole('link',{name,exact:true})).toHaveAttribute('href','../index.html#stations-heading');
+  }
+  await withinViewport(page);await capture(page,'13-solo-finish');
+  await page.getByRole('button',{name:'משחק נוסף לבד'}).tap();
+  await expect(page.getByRole('heading',{name:'איתות ראשון'})).toBeVisible();
+  await page.getByRole('button',{name:'יציאה ממשחק לבד'}).tap();
+  await expect(page.getByRole('button',{name:'פתיחת חדר חדש'})).toBeEnabled();
+  await page.getByLabel('לשחק בלי אתגר זמן').check();
+  await page.getByRole('button',{name:'משחק לבד',exact:true}).tap();
+  await page.getByRole('button',{name:await readClue(page),exact:true}).tap();
+  await page.getByRole('button',{name:'מעבר לסבב הבא'}).tap();
+  await expect(page.locator('#clock')).toHaveText('בלי שעון');
+  expect(requests).toEqual([]);expect(errors).toEqual([]);
+  await context.close();
+});

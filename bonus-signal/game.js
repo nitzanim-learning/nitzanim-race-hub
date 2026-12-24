@@ -15,6 +15,7 @@ store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
 let gesture = null, skipPointerClick = false;
+let soloRun = 0, soloSymbols = [];
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
   ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
@@ -41,21 +42,21 @@ const glyph = id => `<svg class="glyph" aria-hidden="true" viewBox="0 0 32 32" f
 function node(id){ return document.getElementById(id); }
 function button(label,action,kind='',opts=''){ return `<button class="control ${kind}" type="button" data-action="${action}" ${opts}>${label}</button>`; }
 function setStatus(){
-  const state = networkOkay===false ? 'offline' : room && socketLive ? 'live' : 'neutral';
+  const state = !room?.solo&&networkOkay===false ? 'offline' : room && socketLive ? 'live' : 'neutral';
   connection.dataset.status=state;
-  connection.lastElementChild.textContent = state==='offline' ? 'מתחברות מחדש' : state==='live' ? 'חדר חי' : room ? 'חדר משותף' : 'משימת בונוס';
+  connection.lastElementChild.textContent = state==='offline' ? 'מתחברות מחדש' : state==='live' ? 'חדר חי' : room?.solo ? 'משחק לבד' : room ? 'חדר משותף' : 'משימת בונוס';
 }
 function home(){
   return `<div class="stack">
     <section class="hero" aria-labelledby="screen-title">
       <div class="art"><span class="art-tag" aria-hidden="true">NITZANIM / SIGNAL CONTROL</span></div>
-      <div class="hero-copy"><div class="eyebrow">משימת בונוס / 2 עד 6 טלפונים</div>
+      <div class="hero-copy"><div class="eyebrow">משימת בונוס / לבד או בקבוצה</div>
         <h1 id="screen-title" tabindex="-1">מבצע אות</h1><p>רשת השידור נקטעה. לכל אחת יש חלק מהפתרון. חברו את האותות והחזירו את הרשת לפעולה.</p>
       </div>
     </section>
     <div class="stack home-columns">
       <section class="panel home-controls" aria-label="פתיחה והצטרפות למשחק">
-        ${button('פתיחת חדר חדש','create','','id="create"')}
+        <div class="play-options">${button('פתיחת חדר חדש','create','','id="create"')}${button('משחק לבד','solo-start','secondary','id="solo-start"')}</div>
         <label class="relaxed"><input id="relaxed" type="checkbox" ${relaxed ? 'checked' : ''}> לשחק בלי אתגר זמן</label>
         <hr class="rule">
         <form class="home-form" id="join-form"><label for="code-input">כבר יש לכן חדר?</label><input id="code-input" class="code-input" dir="ltr" value="${codeInput}" placeholder="הקלידי קוד חדר" maxlength="8" spellcheck="false" autocapitalize="characters" autocomplete="off" required><button type="submit" class="control secondary" id="join">הצטרפות</button></form>
@@ -84,19 +85,19 @@ function crew(s,lobby=false){
 }
 function radar(s){
   const complete=s.players.reduce((a,p)=>a+p.step+(p.locked?1:0),0), goal=s.players.length*(s.slots+(s.stage===3?1:0));
-  return `<section class="station"><div class="station-top"><span class="pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span><span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="התקדמות הקבוצה"></progress></section>`;
+  return `<section class="station"><div class="station-top"><span class="pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span><span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="${s.solo?'התקדמות במשחק':'התקדמות הקבוצה'}"></progress></section>`;
 }
 function board(s){
-  const clue = s.clue === null ? `<div class="handoff-done"><span aria-hidden="true">✓</span><h2>שחקנית ${s.clueFor} סיימה</h2></div>` : `<div class="handoff-top"><span class="eyebrow">הראי לה את האות</span><span class="handoff-step" dir="ltr">${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}</span></div><div class="handoff-route"><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div><div class="handoff-link" aria-hidden="true"><svg viewBox="0 0 56 20" focusable="false"><path d="M53 10H8m7-7-7 7 7 7"/></svg><span></span></div><div class="handoff-seat"><span class="handoff-number" aria-hidden="true">${s.clueFor}</span><h2>לשחקנית ${s.clueFor}</h2></div></div>`;
+  const clue = s.solo ? (s.clue===null ? '' : `<div class="handoff-top"><span class="eyebrow">האות הבא שלך</span><span class="handoff-step" dir="ltr">${s.step+1}/${s.slots}</span></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`) : s.clue === null ? `<div class="handoff-done"><span aria-hidden="true">✓</span><h2>שחקנית ${s.clueFor} סיימה</h2></div>` : `<div class="handoff-top"><span class="eyebrow">הראי לה את האות</span><span class="handoff-step" dir="ltr">${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}</span></div><div class="handoff-route"><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div><div class="handoff-link" aria-hidden="true"><svg viewBox="0 0 56 20" focusable="false"><path d="M53 10H8m7-7-7 7 7 7"/></svg><span></span></div><div class="handoff-seat"><span class="handoff-number" aria-hidden="true">${s.clueFor}</span><h2>לשחקנית ${s.clueFor}</h2></div></div>`;
   let pad;
   if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><div class="receiver" id="receiver" aria-hidden="true"><div class="receiver-grid"></div><div class="portal"><span></span><span></span><b>✦</b></div><div class="receiver-label">גררי לכאן את הסמל שלך</div></div><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div><p class="tap-hint">אפשר גם להקיש על הסמל.</p>`;
-  else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.</p>${button('נעילת החיבור','lock','','id="lock"')}`;
+  else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>${s.solo?'נעלי את החיבור כדי להדליק את הרשת.':'נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.'}</p>${button('נעילת החיבור','lock','','id="lock"')}`;
   else pad=`<h2>${s.locked?'החיבור נעול':'הממסר שלך מוכן'}</h2><p>העבירי את האיתות למי שעדיין משחקת. עוברים שלב כשכולן מסיימות.</p>`;
-  return `<div class="stack flight-screen"><div class="room-head"><div><div class="eyebrow">מבצע אות / את שחקנית ${s.me}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
+  return `<div class="stack flight-screen"><div class="room-head"><div><div class="eyebrow">מבצע אות / ${s.solo?'משחק לבד':`את שחקנית ${s.me}`}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
     ${radar(s)}
-    <div class="board"><section class="clue" aria-label="האיתות שאת מעבירה">${clue}</section><section class="pad" aria-label="האיתות שלך">${pad}</section></div>
-    <section class="crew"><h2>מצב הקבוצה</h2>${crew(s)}</section><p class="error" id="error" hidden></p>
-    ${s.host?'<details class="brief"><summary>ניהול החדר</summary><p>אם טלפון התנתק, פתחו שוב את העמוד באותה לשונית. אם הוא לא חוזר, אפשר להתחיל מחדש ולהסיר אותו בחדר ההמתנה.</p>'+button('חזרה לחדר ההמתנה','reset','quiet','id="reset"')+'</details>':''}
+    <div class="board">${clue?`<section class="clue${s.solo?' solo-clue':''}" aria-label="${s.solo?'האות הבא שלך':'האיתות שאת מעבירה'}">${clue}</section>`:''}<section class="pad" aria-label="האיתות שלך">${pad}</section></div>
+    ${s.solo?'':`<section class="crew"><h2>מצב הקבוצה</h2>${crew(s)}</section>`}<p class="error" id="error" hidden></p>
+    ${s.solo?button('יציאה ממשחק לבד','solo-exit','quiet small','id="solo-exit"'):s.host?'<details class="brief"><summary>ניהול החדר</summary><p>אם טלפון התנתק, פתחו שוב את העמוד באותה לשונית. אם הוא לא חוזר, אפשר להתחיל מחדש ולהסיר אותו בחדר ההמתנה.</p>'+button('חזרה לחדר ההמתנה','reset','quiet','id="reset"')+'</details>':''}
     </div>`;
 }
 function restoredNetwork(s){
@@ -117,8 +118,8 @@ function restoredNetwork(s){
 function debrief(s){
   const won=s.phase==='win';
   const medals='✦'.repeat(s.medals)+'◇'.repeat(3-s.medals);
-  return `<div class="stack"><section class="hero">${won?restoredNetwork(s):'<div class="art decisive"><span class="art-tag" aria-hidden="true">SIGNAL / RECEIVED</span></div>'}<div class="hero-copy debrief"><div class="eyebrow">${won?'מבצע אות / משימה הושלמה':s.stage===0?'האימון הושלם':`סבב ${s.stage} מתוך 3 הושלם`}</div><h1 id="screen-title" tabindex="-1">${won?'הרשת חזרה!':'האות התקבל!'}</h1><p>${won?'כל אחת העבירה את האות שלה. ביחד חיברתן את הרשת.':s.stage===0?'עכשיו כשהכרתן את הלוח, מתחילות במשימה.':'כולן העבירו את האיתות. בסבב הבא תצטרכו להעביר רצף ארוך יותר.'}</p>${won&&s.timed?`<div class="prize" aria-hidden="true">${medals}</div><p>אותות בזמן: ${s.medals} מתוך 3. המשימה הושלמה בכל מקרה!</p>`:''}</div></section>
-    <section class="panel stack">${s.host?button(won?'משחק נוסף, באותו החדר':'מעבר לסבב הבא',won?'again':'next','','id="advance"'):won?'<p>כדי לשחק שוב עם אותה הקבוצה, חכי שמנהלת החדר תפתח משחק נוסף.</p>':'<p>מחכות שמנהלת החדר תעביר את כולן לסבב הבא.</p>'}<p class="error" id="error" hidden></p>${won?'<a class="control secondary" href="../index.html">חזרה למפת המרוץ</a>':''}</section></div>`;
+  return `<div class="stack"><section class="hero">${won?restoredNetwork(s):'<div class="art decisive"><span class="art-tag" aria-hidden="true">SIGNAL / RECEIVED</span></div>'}<div class="hero-copy debrief"><div class="eyebrow">${won?'מבצע אות / משימה הושלמה':s.stage===0?'האימון הושלם':`סבב ${s.stage} מתוך 3 הושלם`}</div><h1 id="screen-title" tabindex="-1">${won?'הרשת חזרה!':'האות התקבל!'}</h1><p>${s.solo?(won?'העברת את כל האותות והחזרת את הרשת לפעולה.':'העברת את כל האותות בסבב הזה.'):won?'כל אחת העבירה את האות שלה. ביחד חיברתן את הרשת.':s.stage===0?'עכשיו כשהכרתן את הלוח, מתחילות במשימה.':'כולן העבירו את האיתות. בסבב הבא תצטרכו להעביר רצף ארוך יותר.'}</p>${won&&s.timed?`<div class="prize" aria-hidden="true">${medals}</div><p>אותות בזמן: ${s.medals} מתוך 3. המשימה הושלמה בכל מקרה!</p>`:''}</div></section>
+    <section class="panel stack">${s.host?button(won?(s.solo?'משחק נוסף לבד':'משחק נוסף, באותו החדר'):'מעבר לסבב הבא',won?'again':'next','','id="advance"'):won?'<p>כדי לשחק שוב עם אותה הקבוצה, חכי שמנהלת החדר תפתח משחק נוסף.</p>':'<p>מחכות שמנהלת החדר תעביר את כולן לסבב הבא.</p>'}<p class="error" id="error" hidden></p>${won?'<a class="control secondary" href="../index.html#stations-heading">חזרה למפת המרוץ</a>':''}${s.solo?button('יציאה ממשחק לבד','solo-exit','quiet small','id="solo-exit"'):''}</section></div>`;
 }
 function titleKey(s){ return s?`${s.phase}/${s.stage}`:'home'; }
 let paintedKey = '', freshClueKey = '';
@@ -150,7 +151,7 @@ function paint(force=false){
   }
   for(const el of app.querySelectorAll('[data-action], #join')){
     const action=el.dataset.action;
-    el.disabled=action==='start'&&room.players.length<2 || pending || !token || (!configured && ['create',undefined].includes(action));
+    el.disabled=action==='start'&&room.players.length<2 || pending || (!room?.solo&&action!=='solo-start'&&(!token||(!configured&&['create',undefined].includes(action))));
   }
   if(node('receiver')&&feedback) node('receiver').dataset.response=feedback==='האות נקלט!'?'correct':'wrong';
   else if(node('receiver')) delete node('receiver').dataset.response;
@@ -202,7 +203,7 @@ function scheduleRead(){
   pendingRefresh=setTimeout(()=>{pendingRefresh=0;void read();},100);
 }
 async function read(code=room?.code){
-  if(!code||!token||!configured) return;
+  if(room?.solo||!code||!token||!configured) return;
   if(querying||pending){ rerun=true;return; }
   querying=true;lastRead=Date.now();
   const gen=roomGeneration;
@@ -214,8 +215,50 @@ async function read(code=room?.code){
   }catch{ if(gen===roomGeneration){ networkOkay=false;if(!room){ reason=errors.network;paint(); }else setStatus(); } }
   finally{ querying=false;if(rerun){rerun=false;scheduleRead();} }
 }
+// Solo uses the same board and controls. No room code, token, or network state is needed.
+function renderSolo(s,stamp){
+  const next={...s,serverTime:new Date(stamp).toISOString(),players:[{idx:1,step:s.step,locked:s.locked}],
+    clue:s.phase==='play'&&s.step<s.slots?soloSymbols[s.step]:null};
+  if(clueKey(next)!==clueKey(room))freshClueKey=clueKey(next);
+  room=next;clockBase={server:stamp,local:performance.now()};paint();
+}
+function soloStage(stage,timed,run,medals=0){
+  const stamp=Date.now(),slots=Math.max(1,stage);
+  soloSymbols=Array.from({length:slots},()=>Math.floor(Math.random()*G.length));
+  feedback='';lastKey=null;
+  renderSolo({solo:true,code:'solo',run,rev:0,phase:'play',stage,step:0,slots,medals,timed,
+    me:1,host:true,locked:false,clueFor:1,deadline:stage&&timed?new Date(stamp+(30+stage*15)*1000).toISOString():null},stamp);
+}
+function playSolo(action,{symbol,rev}={}){
+  if(action==='solo-start'&&!room&&!pending){
+    roomGeneration++; setupSocket(''); reason=''; networkOkay=null;
+    soloStage(0,!relaxed,++soloRun); return;
+  }
+  if(!room?.solo) return;
+  if(action==='solo-exit'){feedback='';lastKey=null;leaveLocal();return;}
+  if(action==='again'&&room.phase==='win'){soloStage(0,room.timed,++soloRun);return;}
+  if(action==='next'&&room.phase==='clear'){soloStage(room.stage+1,room.timed,room.run,room.medals);return;}
+  if(room.phase!=='play') return;
+  const stamp=Date.now(),s={...room};
+  if(action==='pick'&&s.step<s.slots&&rev===s.stage*10+s.step){
+    lastKey=symbol;
+    if(symbol!==s.clue){feedback='זה לא האות. בדקי את הסמל שמופיע למעלה.';say(feedback);paint();return;}
+    feedback='האות נקלט!';s.step++;s.rev++;
+  }else if(action==='lock'&&s.stage===3&&s.step===s.slots&&!s.locked){
+    s.locked=true;s.rev++;
+  }else return;
+  if(s.step===s.slots&&(s.stage<3||s.locked)){
+    s.phase=s.stage===3?'win':'clear';
+    if(s.stage>0&&(!s.deadline||stamp<=Date.parse(s.deadline)))s.medals++;
+  }
+  const label=s.phase==='play'&&s.step<s.slots?` האות הבא: ${G[soloSymbols[s.step]][0]}`:'';
+  say(`${feedback}${label}`);
+  renderSolo(s,stamp);
+  const dial=app.querySelector('.station');if(dial)dial.dataset.gain='true';
+}
 function onFailure(key){ reason=errors[key]||errors.network; say(reason); }
 async function mutate(action,opts={}){
+  if(room?.solo||action==='solo-start'){playSolo(action,opts);return;}
   if(pending||!configured||!token) return;
   if(action==='create'||action==='join') roomGeneration++;
   pending=true;reason='';feedback='';lastKey=null;paint();
@@ -323,7 +366,10 @@ app.addEventListener('pointerup',event=>{
   const hit=g.moved?contains(node('receiver'),x,y):contains(g.button,x,y);
   dropGesture();skipPointerClick=true;
   if(hit&&room?.phase==='play'&&room.step<room.slots){
-    void mutate('pick',{symbol:g.symbol,rev:room.stage*10+room.step});
+    const state=room, opts={symbol:g.symbol,rev:room.stage*10+room.step};
+    // Let the touch sequence finish before a local repaint removes its target.
+    if(state.solo)requestAnimationFrame(()=>{if(room===state)void mutate('pick',opts);});
+    else void mutate('pick',opts);
   }else if(g.moved){
     paint();
     const original=node(`key${g.symbol}`);
