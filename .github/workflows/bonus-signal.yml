@@ -1,1 +1,51 @@
 name: Bonus Signal Game QA
+on:
+  pull_request:
+    paths:
+      - 'bonus-signal/**'
+      - '.github/workflows/bonus-signal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bonus-signal-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verified-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: bonus-signal
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bonus-signal/package-lock.json
+      - run: npm ci
+      - name: Validate runtime bundle
+        run: npm run vendor:signal && git diff --exit-code -- realtime.js
+      - name: Ensure PostgreSQL is installed
+        run: |
+          if ! find /usr/lib/postgresql -name initdb -print | grep -q initdb; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+          fi
+      - run: node --check game.js && node --check transport.js
+      - run: npm run test:sql
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          SIGNAL_CAPTURES: test-results/signal-captures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bonus-signal-browser-report
+          path: |
+            bonus-signal/playwright-report/
+            bonus-signal/test-results/
+          retention-days: 7
