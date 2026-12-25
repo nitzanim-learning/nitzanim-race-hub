@@ -199,7 +199,7 @@ if (finish) {
       shown = false;
       return;
     }
-    if (!shown && !document.hidden) openFinish();
+    if (!shown && !document.hidden && location.hash !== '#bonus-station-title') openFinish();
   };
   byId('finish-close').addEventListener('click', () => finish.close());
   finish.addEventListener('close', () => {
