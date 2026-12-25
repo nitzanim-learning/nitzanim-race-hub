@@ -172,8 +172,12 @@ test('touch flight to central receiver, release outside without scoring, teammat
   await expect(guest.getByRole('heading',{name:'הממסר שלך מוכן'})).toBeVisible();
   await expect(host.locator('.drag-orb')).toBeVisible();
   await touch('touchEnd');
-  await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  await expect(receiver).toHaveAttribute('data-room-caught','true');
+  await expect(receiver.locator('.portal b svg')).toHaveCount(1);
+  await expect(host.getByRole('progressbar')).toHaveAttribute('value','2');
+  if(out)await host.screenshot({path:`${out}/19-group-last-signal.png`,animations:'allow'});
   await expect(guest.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
   expect(picks).toBe(1);
   await a.close();await b.close();
 });
@@ -316,5 +320,12 @@ test('team relay indicator is visible on the compact radar and respects reduced 
   expect(await guestPulse.locator('span').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
   await expect(guest.locator('#clock')).toContainText('לאתגר הזמן');
   await capture(guest,'16-teammate-radar-reduced');
+  await guest.evaluate(()=>{
+    window.sawRoomCatch=false;
+    new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-room-caught'))window.sawRoomCatch=true;}).observe(document.querySelector('#app'),{subtree:true,attributes:true});
+  });
+  await pick(guest,await readClue(host));
+  await expect(guest.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  expect(await guest.evaluate(()=>window.sawRoomCatch)).toBe(false);
   await a.close();await b.close();
 });
