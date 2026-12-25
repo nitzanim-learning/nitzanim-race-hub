@@ -284,3 +284,10 @@ body:has(.finish-dialog[open]){overflow:hidden}
 .bonus-station a{flex-wrap:wrap}
 .bonus-tag{font-size:.8rem;color:var(--deep);background:#e9dcff;padding:.05rem .42rem;border-radius:.22rem}
 .bonus-arrow{margin-inline-start:auto}
+
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem .85rem;margin-block-start:.9rem}
+.hero-actions .start-race{margin:0}
+.bonus-shortcut{display:inline-flex;gap:.3rem;align-items:center;min-block-size:44px;padding:.28rem .4rem;color:#fff;font-weight:800}
+.bonus-shortcut span{color:#e9ddff}
+.bonus-shortcut:focus-visible{outline-color:#fff}
+#bonus-station-title{scroll-margin-block-start:1rem}
