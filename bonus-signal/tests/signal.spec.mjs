@@ -232,11 +232,14 @@ test('one phone can play all rounds, lock, replay, and exit with no room calls',
   await touch('touchMove',b);
   await expect(page.locator('#receiver')).toHaveAttribute('data-over','true');
   await touch('touchEnd');
+  await expect(page.locator('#receiver')).toHaveAttribute('data-solo-caught','true');
+  await expect(page.locator('#receiver .portal b svg')).toHaveCount(1);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value','1');
+  if(out)await page.screenshot({path:`${out}/14-solo-catch.png`,animations:'allow'});
   await expect(page.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
   for(let stage=1;stage<=3;stage++){
     const advance=page.getByRole('button',{name:'מעבר לסבב הבא'});
-    if(stage===1)await advance.press('Enter');
-    else await advance.tap();
+    await advance.tap();
     await expect(page.locator('#clock')).toContainText('לאתגר הזמן');
     for(let step=0;step<stage;step++){
       await expect(page.locator('.handoff-step')).toHaveText(`${step+1}/${stage}`);
@@ -256,8 +259,14 @@ test('one phone can play all rounds, lock, replay, and exit with no room calls',
   await page.getByRole('button',{name:'יציאה ממשחק לבד'}).tap();
   await expect(page.getByRole('button',{name:'פתיחת חדר חדש'})).toBeEnabled();
   await page.getByLabel('לשחק בלי אתגר זמן').check();
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.getByRole('button',{name:'משחק לבד',exact:true}).tap();
+  await page.evaluate(()=>{
+    window.sawAnimatedCatch=false;
+    new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-solo-caught'))window.sawAnimatedCatch=true;}).observe(document.querySelector('#app'),{subtree:true,attributes:true});
+  });
   await page.getByRole('button',{name:await readClue(page),exact:true}).tap();
+  expect(await page.evaluate(()=>window.sawAnimatedCatch)).toBe(false);
   await page.getByRole('button',{name:'מעבר לסבב הבא'}).tap();
   await expect(page.locator('#clock')).toHaveText('בלי שעון');
   expect(requests).toEqual([]);expect(errors).toEqual([]);

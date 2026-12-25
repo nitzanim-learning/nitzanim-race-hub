@@ -15,7 +15,7 @@ store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
 let gesture = null, skipPointerClick = false;
-let soloRun = 0, soloSymbols = [];
+let soloRun = 0, soloSymbols = [], soloCatch = 0;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
   ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
@@ -151,7 +151,7 @@ function paint(force=false){
   }
   for(const el of app.querySelectorAll('[data-action], #join')){
     const action=el.dataset.action;
-    el.disabled=action==='start'&&room.players.length<2 || pending || (!room?.solo&&action!=='solo-start'&&(!token||(!configured&&['create',undefined].includes(action))));
+    el.disabled=action==='start'&&room.players.length<2 || (room?.solo&&soloCatch!==0&&action==='pick') || pending || (!room?.solo&&action!=='solo-start'&&(!token||(!configured&&['create',undefined].includes(action))));
   }
   if(node('receiver')&&feedback) node('receiver').dataset.response=feedback==='האות נקלט!'?'correct':'wrong';
   else if(node('receiver')) delete node('receiver').dataset.response;
@@ -235,7 +235,8 @@ function playSolo(action,{symbol,rev}={}){
     soloStage(0,!relaxed,++soloRun); return;
   }
   if(!room?.solo) return;
-  if(action==='solo-exit'){feedback='';lastKey=null;leaveLocal();return;}
+  if(action==='solo-exit'){clearTimeout(soloCatch);soloCatch=0;feedback='';lastKey=null;leaveLocal();return;}
+  if(soloCatch)return;
   if(action==='again'&&room.phase==='win'){soloStage(0,room.timed,++soloRun);return;}
   if(action==='next'&&room.phase==='clear'){soloStage(room.stage+1,room.timed,room.run,room.medals);return;}
   if(room.phase!=='play') return;
@@ -253,8 +254,21 @@ function playSolo(action,{symbol,rev}={}){
   }
   const label=s.phase==='play'&&s.step<s.slots?` האות הבא: ${G[soloSymbols[s.step]][0]}`:'';
   say(`${feedback}${label}`);
-  renderSolo(s,stamp);
-  const dial=app.querySelector('.station');if(dial)dial.dataset.gain='true';
+  const finish=()=>{
+    renderSolo(s,Date.now());
+    const dial=app.querySelector('.station');if(dial)dial.dataset.gain='true';
+  };
+  if(action==='pick'&&s.step===s.slots&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    // Leave the actual receiver on screen long enough to show the last catch.
+    const playing=room, receiver=node('receiver'), portal=receiver.querySelector('.portal');
+    portal.querySelector('b').innerHTML=glyph(symbol);
+    receiver.style.setProperty('--caught-symbol',G[symbol][1]);
+    receiver.dataset.soloCaught='true';
+    soloCatch=setTimeout(()=>{soloCatch=0;if(room===playing)finish();},360);
+    paint();
+    const bar=app.querySelector('.station progress');
+    if(bar)bar.value=s.step;
+  }else finish();
 }
 function onFailure(key){ reason=errors[key]||errors.network; say(reason); }
 async function mutate(action,opts={}){
@@ -378,6 +392,30 @@ app.addEventListener('pointerup',event=>{
 });
 for(const name of ['pointercancel','lostpointercapture'])app.addEventListener(name,event=>{
   if(gesture?.id===event.pointerId){dropGesture();paint();}
+});
+// A drag can suppress the browser's next synthesized click. Accept a clean
+// touch on the solo continue button directly; clicks and keyboard still work.
+let soloNextTouch=null;
+app.addEventListener('pointerdown',event=>{
+  const target=event.target.closest('#advance[data-action=next]');
+  if(!room?.solo||!target||target.disabled||event.pointerType!=='touch'||!event.isPrimary)return;
+  soloNextTouch={target,id:event.pointerId,x:event.clientX,y:event.clientY};
+});
+app.addEventListener('pointermove',event=>{
+  const p=soloNextTouch;
+  if(p?.id===event.pointerId&&Math.hypot(event.clientX-p.x,event.clientY-p.y)>10)soloNextTouch=null;
+});
+app.addEventListener('pointercancel',event=>{
+  if(soloNextTouch?.id===event.pointerId)soloNextTouch=null;
+});
+app.addEventListener('pointerup',event=>{
+  const p=soloNextTouch;
+  if(p?.id!==event.pointerId)return;
+  soloNextTouch=null;
+  if(!p.target.isConnected||Math.hypot(event.clientX-p.x,event.clientY-p.y)>10||!contains(p.target,event.clientX,event.clientY))return;
+  // Keep the target mounted through touchend and any ordinary click.
+  const state=room;
+  requestAnimationFrame(()=>{if(room===state&&room?.solo&&room.phase==='clear')playSolo('next');});
 });
 app.addEventListener('click',async event=>{
   const target=event.target.closest('[data-action]');if(!target)return;
