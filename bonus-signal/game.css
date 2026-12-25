@@ -62,7 +62,7 @@
 .play-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.play-options .control{padding-inline:6px}
 .solo-clue .clue-badge{min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px}.solo-clue .clue-badge .glyph{margin:0;width:25px;height:25px}
 
-.receiver[data-solo-caught=true]{border-color:var(--caught-symbol);box-shadow:0 0 24px #b7ffe75c inset}.receiver[data-solo-caught=true] .portal b{color:var(--caught-symbol)}
+.receiver:is([data-solo-caught=true],[data-room-caught=true]){border-color:var(--caught-symbol);box-shadow:0 0 24px #b7ffe75c inset}.receiver:is([data-solo-caught=true],[data-room-caught=true]) .portal b{color:var(--caught-symbol)}
 
 .station .team-signal{white-space:nowrap;color:var(--mint);border-color:#89c8b4;background:#16352f}.team-signal span{display:inline-block;animation:team-signal-arrive .45s ease-out both}
 @keyframes team-signal-arrive{from{opacity:.55;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
