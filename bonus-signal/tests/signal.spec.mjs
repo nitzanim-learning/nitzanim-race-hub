@@ -69,7 +69,29 @@ test('two independent phone sessions: live lobby, distinct clues, all three roun
     }
     else {
       await guest.emulateMedia({reducedMotion:'reduce'});
-      await Promise.all([host.getByRole('button',{name:'נעילת החיבור'}).click(),guest.getByRole('button',{name:'נעילת החיבור'}).press('Enter')]);
+      let resume;
+      const waitForTest=new Promise(resolve=>{resume=resolve;});
+      const heldLock=async route=>{
+        if(route.request().postDataJSON()?.p_action!=='lock')return route.continue();
+        await waitForTest;
+        await route.fulfill({status:503,body:'{}',contentType:'application/json'});
+      };
+      await host.route('**/api/signal',heldLock);
+      const power=host.getByRole('button',{name:'נעילת החיבור'});
+      await power.click();
+      try{
+        await expect(power).toHaveAttribute('data-committing','true');
+        await expect(power).toBeDisabled();
+        await expect(host.locator('#power-tip')).toContainText('בודקות');
+        const thumb=await power.locator('.power-thumb').boundingBox(),target=await power.locator('.power-target').boundingBox();
+        expect(Math.abs(thumb.x-target.x)).toBeLessThan(1);
+        await capture(host,'22-lock-awaiting-response');
+      }finally{resume();}
+      await expect(host.locator('#error')).toContainText('לא קיבלנו תשובה');
+      await expect(power).toBeEnabled();
+      await expect(power).not.toHaveAttribute('data-committing','true');
+      await host.unroute('**/api/signal',heldLock);
+      await Promise.all([power.click(),guest.getByRole('button',{name:'נעילת החיבור'}).press('Enter')]);
       for(const p of [host,guest]){await expect(p.getByRole('heading',{name:'הרשת חזרה!'})).toBeVisible();await expect(p.getByText('אותות בזמן: 3 מתוך 3.')).toBeVisible();}
       await expect(host.locator('.restored-seat')).toHaveCount(2);
       await expect(guest.locator('.restored-seat')).toHaveCount(2);
