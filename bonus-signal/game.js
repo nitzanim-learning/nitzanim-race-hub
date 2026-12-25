@@ -14,7 +14,7 @@ let token = store.get('token') || uid();
 store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
-let gesture = null, skipPointerClick = false, lockPull = null, skipLockClick = false;
+let gesture = null, skipPointerClick = false, lockPull = null, skipLockClick = false, lockPending = false;
 let soloRun = 0, soloSymbols = [], soloCatch = 0, teamSignal = null, roomCatch = false;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
@@ -161,6 +161,11 @@ function paint(force=false){
     const action=el.dataset.action;
     el.disabled=action==='start'&&room.players.length<2 || (room?.solo&&soloCatch!==0&&action==='pick') || pending || (!room?.solo&&action!=='solo-start'&&(!token||(!configured&&['create',undefined].includes(action))));
   }
+  const power=node('lock');
+  if(power){
+    if(lockPending)power.dataset.committing='true';else delete power.dataset.committing;
+    node('power-tip').textContent=lockPending?'בודקות שהחיבור נקלט…':'משכי את המתג שמאלה או הקישי עליו.';
+  }
   if(node('receiver')&&feedback) node('receiver').dataset.response=feedback==='האות נקלט!'?'correct':'wrong';
   else if(node('receiver')) delete node('receiver').dataset.response;
   setStatus(); tick();
@@ -303,7 +308,7 @@ async function mutate(action,opts={}){
   if(room?.solo||action==='solo-start'){playSolo(action,opts);return;}
   if(pending||!configured||!token) return;
   if(action==='create'||action==='join') roomGeneration++;
-  pending=true;reason='';feedback='';lastKey=null;paint();
+  pending=true;lockPending=action==='lock';reason='';feedback='';lastKey=null;paint();
   const before=room;
   try{
     const s=await call(action,opts);networkOkay=true;
@@ -326,7 +331,7 @@ async function mutate(action,opts={}){
       }
     }
   }catch{ networkOkay=false;onFailure('network'); }
-  finally{ roomCatch=false;pending=false;paint();if(rerun){rerun=false;scheduleRead();} }
+  finally{ roomCatch=false;pending=false;lockPending=false;paint();if(rerun){rerun=false;scheduleRead();} }
 }
 app.addEventListener('submit',event=>{
   if(event.target.id!=='join-form')return;

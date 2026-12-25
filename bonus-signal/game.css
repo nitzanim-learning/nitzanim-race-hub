@@ -78,3 +78,7 @@
 @keyframes clear-ring{0%{transform:scale(.66);opacity:0}25%{opacity:.9}100%{transform:scale(1.33);opacity:0}}
 @keyframes clear-light{from{fill:#28213e;stroke:#b59bd7}to{fill:#22453b;stroke:#a6ffd7}}
 @keyframes clear-mark{from{opacity:0}to{opacity:1}}
+
+/* Keep the power contact in place until the room confirms the lock. */
+.power-switch[data-committing=true]{opacity:1;cursor:wait;border-color:var(--mint);box-shadow:inset 0 0 14px #92ffd644}.power-switch[data-committing=true] .power-thumb{left:9px;right:auto;transform:none;transition:none;animation:lock-wait .7s ease-out 2}.power-switch[data-committing=true] .power-guide{opacity:.45}
+@keyframes lock-wait{50%{box-shadow:0 0 19px 4px #97ffd8ba}}
