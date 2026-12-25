@@ -57,7 +57,16 @@ test('two independent phone sessions: live lobby, distinct clues, all three roun
         }
       }
     }
-    if(stage<3){await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();await expect(guest.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();}
+    if(stage<3){
+      for(const p of [host,guest]){
+        await expect(p.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+        await expect(p.locator('.cleared-node[data-lit=true]')).toHaveCount(stage+2);
+        await expect(p.locator('.cleared-ray')).toHaveCount(stage+1);
+        expect(await p.locator('.cleared-ray[data-new=true]').evaluate(e=>getComputedStyle(e).animationName)).toBe('clear-travel');
+      }
+      await expect(host.getByRole('button',{name:'מעבר לסבב הבא'})).toBeEnabled();
+      if(stage===2)await capture(host,'20-cleared-relay');
+    }
     else {
       await guest.emulateMedia({reducedMotion:'reduce'});
       await Promise.all([host.getByRole('button',{name:'נעילת החיבור'}).click(),guest.getByRole('button',{name:'נעילת החיבור'}).press('Enter')]);
@@ -118,6 +127,11 @@ test('320px screen / 6 phones / separate rooms / explicit no-motion and no-time 
   if(out) await host.screenshot({path:`${out}/08-compact-board-320px.png`,animations:'disabled'});
   await Promise.all(views.map(v=>pick(v.p,views.find(other=>other.target===v.me).symbol)));
   await expect(host.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  const clearedRay=host.locator('.cleared-ray[data-new=true]');
+  expect(await clearedRay.evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+  expect(await clearedRay.evaluate(e=>getComputedStyle(e).strokeDashoffset)).toBe('0px');
+  await expect(host.locator('.cleared-node[data-lit=true]')).toHaveCount(2);
+  await capture(host,'21-cleared-relay-compact-reduced');
   for(let stage=1;stage<=3;stage++){
     await host.getByRole('button',{name:'מעבר לסבב הבא'}).click();
     await Promise.all(roster.map(p=>expect(p.locator('.station-top')).toContainText(`סבב ${stage} מתוך 3`)));
