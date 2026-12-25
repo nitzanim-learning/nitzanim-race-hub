@@ -272,3 +272,36 @@ test('one phone can play all rounds, lock, replay, and exit with no room calls',
   expect(requests).toEqual([]);expect(errors).toEqual([]);
   await context.close();
 });
+
+test('team relay indicator is visible on the compact radar and respects reduced motion',async({browser})=>{
+  const profiles={viewport:{width:320,height:640},hasTouch:true};
+  const a=await browser.newContext(profiles),b=await browser.newContext({...profiles,reducedMotion:'reduce'});
+  const host=await a.newPage(),guest=await b.newPage();
+  await host.goto(game);await host.getByRole('button',{name:'פתיחת חדר חדש'}).click();
+  await guest.goto(`${game}?room=${await codeOf(host)}`);
+  await guest.getByRole('button',{name:'הצטרפות',exact:true}).click();
+  await host.getByRole('button',{name:'מתחילות באימון'}).click();
+  await expect(guest.getByRole('heading',{name:'איתות ראשון'})).toBeVisible();
+  const hostPulse=host.locator('#team-signal'),guestPulse=guest.locator('#team-signal');
+  await expect(hostPulse).toBeHidden();await expect(guestPulse).toBeHidden();
+  const forA=await readClue(guest),forB=await readClue(host);
+  await pick(guest,forB);
+  await expect(hostPulse).toHaveText('✦ אות משחקנית 2');await expect(hostPulse).toBeVisible();
+  await expect(guestPulse).toBeHidden();
+  expect(await hostPulse.locator('span').evaluate(e=>getComputedStyle(e).animationName)).toBe('team-signal-arrive');
+  await withinViewport(host);
+  const keys=await host.locator('.key').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().bottom));
+  expect(Math.max(...keys)).toBeLessThanOrEqual(640);
+  await capture(host,'15-teammate-radar-pulse');
+  await expect(hostPulse).toBeHidden();await expect(host.locator('#stage-pill')).toHaveText('אימון');
+  await pick(host,forA);
+  await expect(guest.getByRole('heading',{name:'האות התקבל!'})).toBeVisible();
+  await host.getByRole('button',{name:'מעבר לסבב הבא'}).click();
+  await expect(guest.locator('#stage-pill')).toHaveText('סבב 1 מתוך 3');
+  await pick(host,await readClue(guest));
+  await expect(guestPulse).toHaveText('✦ אות משחקנית 1');await expect(guestPulse).toBeVisible();
+  expect(await guestPulse.locator('span').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+  await expect(guest.locator('#clock')).toContainText('לאתגר הזמן');
+  await capture(guest,'16-teammate-radar-reduced');
+  await a.close();await b.close();
+});
