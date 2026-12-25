@@ -15,7 +15,7 @@ store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
 let gesture = null, skipPointerClick = false, lockPull = null, skipLockClick = false;
-let soloRun = 0, soloSymbols = [], soloCatch = 0, teamSignal = null;
+let soloRun = 0, soloSymbols = [], soloCatch = 0, teamSignal = null, roomCatch = false;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
   ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
@@ -126,7 +126,7 @@ let paintedKey = '', freshClueKey = '';
 function clueKey(s){ return s?.phase==='play'&&s.clue!==null?`${s.code}/${s.run}/${s.stage}/${s.clueFor}/${s.players.find(p=>p.idx===s.clueFor)?.step}/${s.clue}`:''; }
 function paint(force=false){
   const version=room?`${room.code}/${room.rev}/${room.phase}/${room.stage}/${room.me}/${room.step}/${room.clue}`:'home';
-  if((force||version!==lastVersion)&&!gesture&&!lockPull){
+  if((force||version!==lastVersion)&&!gesture&&!lockPull&&!roomCatch){
     const focusId=document.activeElement?.id, key=titleKey(room), first=paintedKey==='';
     app.innerHTML=!room?home():room.phase==='lobby'?lobby(room):room.phase==='play'?board(room):debrief(room);
     for(const target of app.querySelectorAll('.art,.station')) target.prepend(document.querySelector('#art').content.cloneNode(true));
@@ -158,6 +158,7 @@ function paint(force=false){
   setStatus(); tick();
 }
 function tick(){
+  if(roomCatch)return;
   const el=node('clock'); if(!el||!room) return;
   const remaining=room.deadline?Math.ceil((Date.parse(room.deadline)-(clockBase?.server+(performance.now()-clockBase?.local)))/1000):null;
   const value=remaining===null?'בלי שעון':remaining>0?`${remaining} שנ׳ לאתגר הזמן`:'אפשר להמשיך גם בלי שעון';
@@ -277,15 +278,17 @@ function playSolo(action,{symbol,rev}={}){
   };
   if(action==='pick'&&s.step===s.slots&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     // Leave the actual receiver on screen long enough to show the last catch.
-    const playing=room, receiver=node('receiver'), portal=receiver.querySelector('.portal');
-    portal.querySelector('b').innerHTML=glyph(symbol);
-    receiver.style.setProperty('--caught-symbol',G[symbol][1]);
-    receiver.dataset.soloCaught='true';
+    const playing=room;
+    lightCatch(node('receiver'),symbol,'soloCaught',s.step);
     soloCatch=setTimeout(()=>{soloCatch=0;if(room===playing)finish();},360);
     paint();
-    const bar=app.querySelector('.station progress');
-    if(bar)bar.value=s.step;
   }else finish();
+}
+function lightCatch(receiver,symbol,marker,value){
+  receiver.querySelector('.portal b').innerHTML=glyph(symbol);
+  receiver.style.setProperty('--caught-symbol',G[symbol][1]);
+  receiver.dataset[marker]='true';
+  const bar=app.querySelector('.station progress');if(bar)bar.value=value;
 }
 function onFailure(key){ reason=errors[key]||errors.network; say(reason); }
 async function mutate(action,opts={}){
@@ -299,13 +302,23 @@ async function mutate(action,opts={}){
     if(s.error) onFailure(s.error);
     else if(s.left){leaveLocal();}
     else {
-      changed(s);
+      const receiver=node('receiver');
+      if(action==='pick'&&s.feedback==='correct'&&s.phase==='clear'&&before?.phase==='play'&&before.stage===s.stage&&
+        room?.phase==='play'&&room.run===s.run&&receiver&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        // Keep only this phone's old board long enough to show its accepted catch.
+        // The server state and other players progress immediately.
+        roomCatch=true;
+        feedback='האות נקלט!';lastKey=opts.symbol;say(feedback);
+        lightCatch(receiver,opts.symbol,'roomCaught',s.players.reduce((a,p)=>a+p.step,0));
+        changed(s);
+        await new Promise(resolve=>setTimeout(resolve,360));
+      }else changed(s);
       if(action==='pick'&&s.feedback&&before?.stage===room?.stage&&room?.phase==='play'){
         feedback=s.feedback==='correct'?'האות נקלט!':'זה לא האות. בדקי שוב עם הקבוצה.'; lastKey=opts.symbol; say(feedback);
       }
     }
   }catch{ networkOkay=false;onFailure('network'); }
-  finally{ pending=false;paint();if(rerun){rerun=false;scheduleRead();} }
+  finally{ roomCatch=false;pending=false;paint();if(rerun){rerun=false;scheduleRead();} }
 }
 app.addEventListener('submit',event=>{
   if(event.target.id!=='join-form')return;
