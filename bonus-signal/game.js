@@ -14,7 +14,7 @@ let token = store.get('token') || uid();
 store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
-let gesture = null, skipPointerClick = false;
+let gesture = null, skipPointerClick = false, lockPull = null, skipLockClick = false;
 let soloRun = 0, soloSymbols = [], soloCatch = 0, teamSignal = null;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
@@ -91,7 +91,7 @@ function board(s){
   const clue = s.solo ? (s.clue===null ? '' : `<div class="handoff-top"><span class="eyebrow">האות הבא שלך</span><span class="handoff-step" dir="ltr">${s.step+1}/${s.slots}</span></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`) : s.clue === null ? `<div class="handoff-done"><span aria-hidden="true">✓</span><h2>שחקנית ${s.clueFor} סיימה</h2></div>` : `<div class="handoff-top"><span class="eyebrow">הראי לה את האות</span><span class="handoff-step" dir="ltr">${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}</span></div><div class="handoff-route"><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div><div class="handoff-link" aria-hidden="true"><svg viewBox="0 0 56 20" focusable="false"><path d="M53 10H8m7-7-7 7 7 7"/></svg><span></span></div><div class="handoff-seat"><span class="handoff-number" aria-hidden="true">${s.clueFor}</span><h2>לשחקנית ${s.clueFor}</h2></div></div>`;
   let pad;
   if (s.step<s.slots) pad = `<h2>האיתות שלך · ${s.step+1}/${s.slots}</h2><div class="receiver" id="receiver" aria-hidden="true"><div class="receiver-grid"></div><div class="portal"><span></span><span></span><b>✦</b></div><div class="receiver-label">גררי לכאן את הסמל שלך</div></div><div class="key-grid">${G.map(([label,c],i)=>`<button id="key${i}" class="key" type="button" data-action="pick" data-value="${i}" style="--symbol:${c}">${glyph(i)}<b>${label}</b></button>`).join('')}</div><div class="feedback" id="feedback" aria-hidden="true"></div><p class="tap-hint">אפשר גם להקיש על הסמל.</p>`;
-  else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>${s.solo?'נעלי את החיבור כדי להדליק את הרשת.':'נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.'}</p>${button('נעילת החיבור','lock','','id="lock"')}`;
+  else if (s.stage===3&&!s.locked) pad=`<h2>האות שלך מוכן</h2><p>${s.solo?'נעלי את החיבור כדי להדליק את הרשת.':'נעלי את החיבור שלך. הרשת תידלק כשכולן יינעלו.'}</p><button class="power-switch" id="lock" type="button" data-action="lock" aria-label="נעילת החיבור" aria-describedby="power-tip"><span class="power-target" aria-hidden="true">✦</span><span class="power-guide" aria-hidden="true">←</span><span class="power-thumb" aria-hidden="true">${glyph(2)}</span></button><p class="power-tip" id="power-tip">משכי את המתג שמאלה או הקישי עליו.</p>`;
   else pad=`<h2>${s.locked?'החיבור נעול':'הממסר שלך מוכן'}</h2><p>העבירי את האיתות למי שעדיין משחקת. עוברים שלב כשכולן מסיימות.</p>`;
   return `<div class="stack flight-screen"><div class="room-head"><div><div class="eyebrow">מבצע אות / ${s.solo?'משחק לבד':`את שחקנית ${s.me}`}</div><h1 id="screen-title" tabindex="-1">${STAGES[s.stage]}</h1></div></div>
     ${radar(s)}
@@ -126,7 +126,7 @@ let paintedKey = '', freshClueKey = '';
 function clueKey(s){ return s?.phase==='play'&&s.clue!==null?`${s.code}/${s.run}/${s.stage}/${s.clueFor}/${s.players.find(p=>p.idx===s.clueFor)?.step}/${s.clue}`:''; }
 function paint(force=false){
   const version=room?`${room.code}/${room.rev}/${room.phase}/${room.stage}/${room.me}/${room.step}/${room.clue}`:'home';
-  if((force||version!==lastVersion)&&!gesture){
+  if((force||version!==lastVersion)&&!gesture&&!lockPull){
     const focusId=document.activeElement?.id, key=titleKey(room), first=paintedKey==='';
     app.innerHTML=!room?home():room.phase==='lobby'?lobby(room):room.phase==='play'?board(room):debrief(room);
     for(const target of app.querySelectorAll('.art,.station')) target.prepend(document.querySelector('#art').content.cloneNode(true));
@@ -190,6 +190,7 @@ function setupSocket(next){
 function changed(s){
   if(room?.code===s.code&&s.rev<room.rev) return false;
   if(gesture&&(s.run!==room?.run||s.stage!==room?.stage||s.phase!==room?.phase||s.step!==room?.step)) dropGesture();
+  if(lockPull&&(s.run!==room?.run||s.phase!=='play'||s.stage!==3||s.locked))dropLockPull();
   const old=room;
   if(old?.run!==s.run||old?.stage!==s.stage){feedback='';lastKey=null;}
   const newClue=old?.phase==='play'&&s.phase==='play'&&s.clue!==null&&(old.clue!==s.clue||old.players.find(p=>p.idx===s.clueFor)?.step!==s.players.find(p=>p.idx===s.clueFor)?.step);
@@ -210,7 +211,7 @@ function changed(s){
   if(grew&&radarCard)radarCard.dataset.gain='true';
   return true;
 }
-function leaveLocal(){ room=null;teamSignal=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
+function leaveLocal(){ if(lockPull)dropLockPull();room=null;teamSignal=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
 async function call(action,opts={}){
   return rpc({p_action:action,p_token:token,p_code:opts.code||room?.code||null,p_rev:opts.rev??null,p_symbol:opts.symbol??null,p_timed:!relaxed,p_run:room?.run||null});
 }
@@ -316,6 +317,48 @@ function contains(el,x,y){
   const box=el.getBoundingClientRect();
   return x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom;
 }
+function dropLockPull(){
+  const p=lockPull;if(!p)return;
+  lockPull=null;
+  p.target.style.removeProperty('--pull-offset');delete p.target.dataset.pull;delete p.target.dataset.ready;
+  if(p.target.hasPointerCapture(p.id))p.target.releasePointerCapture(p.id);
+  return p;
+}
+function lockAtEnd(){
+  if(room?.phase==='play'&&room.stage===3&&room.step===room.slots&&!room.locked)void mutate('lock',{rev:33});
+}
+app.addEventListener('pointerdown',event=>{
+  const target=event.target.closest('#lock');
+  if(!target||target.disabled||pending||lockPull||event.button!==0||!event.isPrimary)return;
+  const thumb=target.querySelector('.power-thumb'),goal=target.querySelector('.power-target');
+  const span=thumb.getBoundingClientRect().x-goal.getBoundingClientRect().x;
+  skipLockClick=false;
+  lockPull={target,id:event.pointerId,x:event.clientX,y:event.clientY,span,moved:false,fromThumb:contains(thumb,event.clientX,event.clientY)};
+  target.setPointerCapture(event.pointerId);
+});
+app.addEventListener('pointermove',event=>{
+  const p=lockPull;if(!p||p.id!==event.pointerId)return;
+  const x=p.x-event.clientX;
+  if(Math.hypot(x,event.clientY-p.y)>8)p.moved=true;
+  if(p.moved&&p.fromThumb){
+    p.target.dataset.pull='true';p.target.dataset.ready=String(x>=p.span*.75);
+    p.target.style.setProperty('--pull-offset',`${Math.max(0,Math.min(x,p.span))}px`);
+  }
+});
+app.addEventListener('pointerup',event=>{
+  const p=lockPull;if(!p||p.id!==event.pointerId)return;
+  const x=p.x-event.clientX,moved=p.moved||Math.hypot(x,event.clientY-p.y)>8;
+  const on=contains(p.target,event.clientX,event.clientY)&&p.fromThumb&&x>=p.span*.75;
+  const tap=!moved&&contains(p.target,event.clientX,event.clientY);
+  dropLockPull();skipLockClick=true;
+  if(on||tap){
+    const state=room;
+    requestAnimationFrame(()=>{if(room?.run===state?.run)lockAtEnd();});
+  }else paint();
+});
+for(const name of ['pointercancel','lostpointercapture'])app.addEventListener(name,event=>{
+  if(lockPull?.id===event.pointerId){dropLockPull();paint();}
+});
 function placeHalo(g,x,y){
   g.orb.style.setProperty('--drag-x',`${x}px`);
   g.orb.style.setProperty('--drag-y',`${y}px`);
@@ -437,6 +480,7 @@ app.addEventListener('click',async event=>{
   const target=event.target.closest('[data-action]');if(!target)return;
   const action=target.dataset.action;
   if(action==='pick'&&event.detail>0&&skipPointerClick){skipPointerClick=false;return;}
+  if(action==='lock'&&event.detail>0&&skipLockClick){skipLockClick=false;return;}
   if(action==='copy'||action==='share'){
     const link=new URL('./',location.href);link.searchParams.set('room',room.code);
     try{
