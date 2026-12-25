@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'nitzanim-race-hub-shell-';
-const cacheName = `${prefix}v20`;
+const cacheName = `${prefix}v21`;
 const paths = ['./','./index.html','./prep.html','./certificate.html','./certificate.js','./hub.css','./hub-data.js','./hub.js','./nitzi.svg','./nitzanim-official.png','./assistant-hebrew.woff2','./assistant-latin.woff2','./secular-one-hebrew.woff2','./secular-one-latin.woff2'];
 const scope = self.registration.scope;
 const urls = new Set(paths.map(path => new URL(path, scope).href));
@@ -8,7 +8,11 @@ const navigationBudget = 3000;
 const homeDocuments = new Set(paths.slice(0, 2).map(path => new URL(path, scope).href));
 self.addEventListener('install', event => event.waitUntil((async() => {
   const cache = await caches.open(cacheName);
-  await cache.addAll(paths);
+  // A new shell must include current documents, not fresh-by-age copies in the HTTP cache.
+  await cache.addAll(paths.map(path => {
+    const url = new URL(path, scope);
+    return path === './' || url.pathname.endsWith('.html') ? new Request(url, {cache: 'reload'}) : url;
+  }));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async() => {
