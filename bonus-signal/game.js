@@ -15,7 +15,7 @@ store.set('token',token);
 let room = null, codeInput = invite, relaxed = false, pending = false, querying = false, rerun = false;
 let reason = '', feedback = '', lastKey = null, clockBase = null, socketLive = false, networkOkay = null;
 let gesture = null, skipPointerClick = false;
-let soloRun = 0, soloSymbols = [], soloCatch = 0;
+let soloRun = 0, soloSymbols = [], soloCatch = 0, teamSignal = null;
 let topic = '', roomGeneration = 0, stop = null, lastVersion = '', pendingRefresh = 0, socketRequest = 0, lastRead = 0;
 const G = [
   ['ירח','#d7c1ff','<path d="M19 3a9 9 0 1 0 10 13A9 9 0 0 1 19 3Z"/>'],
@@ -85,7 +85,7 @@ function crew(s,lobby=false){
 }
 function radar(s){
   const complete=s.players.reduce((a,p)=>a+p.step+(p.locked?1:0),0), goal=s.players.length*(s.slots+(s.stage===3?1:0));
-  return `<section class="station"><div class="station-top"><span class="pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span><span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="${s.solo?'התקדמות במשחק':'התקדמות הקבוצה'}"></progress></section>`;
+  return `<section class="station"><div class="station-top"><span class="pill" id="stage-pill">${s.stage===0?'אימון':`סבב ${s.stage} מתוך 3`}</span>${s.solo?'':'<span class="pill team-signal" id="team-signal" hidden></span>'}<span class="pill" id="clock">${s.deadline?'':'בלי שעון'}</span></div><div class="beacons">${STAGES.map((label,i)=>`<div class="beacon" data-lit="${i<s.stage || (i===s.stage&&s.phase!=='play')}" data-current="${i===s.stage}"><b aria-hidden="true">${i===0?'◎':i}</b><span>${i===0?'אימון':`סבב ${i}`}</span></div>`).join('')}</div><progress max="${goal}" value="${complete}" aria-label="${s.solo?'התקדמות במשחק':'התקדמות הקבוצה'}"></progress></section>`;
 }
 function board(s){
   const clue = s.solo ? (s.clue===null ? '' : `<div class="handoff-top"><span class="eyebrow">האות הבא שלך</span><span class="handoff-step" dir="ltr">${s.step+1}/${s.slots}</span></div><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div>`) : s.clue === null ? `<div class="handoff-done"><span aria-hidden="true">✓</span><h2>שחקנית ${s.clueFor} סיימה</h2></div>` : `<div class="handoff-top"><span class="eyebrow">הראי לה את האות</span><span class="handoff-step" dir="ltr">${s.players.find(p=>p.idx===s.clueFor).step+1}/${s.slots}</span></div><div class="handoff-route"><div class="clue-badge" style="--symbol:${G[s.clue][1]}">${glyph(s.clue)}<b>${G[s.clue][0]}</b></div><div class="handoff-link" aria-hidden="true"><svg viewBox="0 0 56 20" focusable="false"><path d="M53 10H8m7-7-7 7 7 7"/></svg><span></span></div><div class="handoff-seat"><span class="handoff-number" aria-hidden="true">${s.clueFor}</span><h2>לשחקנית ${s.clueFor}</h2></div></div>`;
@@ -162,6 +162,14 @@ function tick(){
   const remaining=room.deadline?Math.ceil((Date.parse(room.deadline)-(clockBase?.server+(performance.now()-clockBase?.local)))/1000):null;
   const value=remaining===null?'בלי שעון':remaining>0?`${remaining} שנ׳ לאתגר הזמן`:'אפשר להמשיך גם בלי שעון';
   if(el.textContent!==value) el.textContent=value;
+  const activity=node('team-signal');if(!activity)return;
+  const show=teamSignal&&room.code===teamSignal.code&&room.run===teamSignal.run&&room.stage===teamSignal.stage&&performance.now()<teamSignal.until;
+  activity.hidden=!show;node('stage-pill').hidden=!!show;
+  if(show&&activity.dataset.revision!==String(teamSignal.rev)){
+    const ripple=document.createElement('span');
+    ripple.textContent=teamSignal.label;activity.replaceChildren(ripple);
+    activity.dataset.revision=teamSignal.rev;
+  }
 }
 let lastAnnouncement=0;
 function say(value){
@@ -185,7 +193,15 @@ function changed(s){
   const old=room;
   if(old?.run!==s.run||old?.stage!==s.stage){feedback='';lastKey=null;}
   const newClue=old?.phase==='play'&&s.phase==='play'&&s.clue!==null&&(old.clue!==s.clue||old.players.find(p=>p.idx===s.clueFor)?.step!==s.players.find(p=>p.idx===s.clueFor)?.step);
-  const grew=old?.phase==='play'&&s.phase==='play'&&old.stage===s.stage&&s.players.some((p,i)=>p.step>(old.players[i]?.step||0)||(p.locked&&!old.players[i]?.locked));
+  const sameRound=old?.code===s.code&&old.run===s.run&&old.phase==='play'&&s.phase==='play'&&old.stage===s.stage;
+  const prior=sameRound?new Map(old.players.map(p=>[p.idx,p])):null;
+  const grew=prior&&s.players.some(p=>p.step>(prior.get(p.idx)?.step??0)||(p.locked&&!prior.get(p.idx)?.locked));
+  if(!sameRound)teamSignal=null;
+  else{
+    const peers=s.players.filter(p=>p.idx!==s.me&&p.step>(prior.get(p.idx)?.step??0));
+    if(peers.length)teamSignal={code:s.code,run:s.run,stage:s.stage,rev:s.rev,until:performance.now()+1800,
+      label:peers.length===1?`✦ אות משחקנית ${peers[0].idx}`:'✦ אותות מהקבוצה'};
+  }
   if(newClue) say(`איתות לשחקנית ${s.clueFor}: ${G[s.clue][0]}`);
   if(clueKey(s)!==clueKey(old))freshClueKey=clueKey(s);
   room=s;clockBase={server:Date.parse(s.serverTime),local:performance.now()};
@@ -194,7 +210,7 @@ function changed(s){
   if(grew&&radarCard)radarCard.dataset.gain='true';
   return true;
 }
-function leaveLocal(){ room=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
+function leaveLocal(){ room=null;teamSignal=null; roomGeneration++;store.set('room',''); lastVersion=''; setupSocket(''); networkOkay=null; paint(); }
 async function call(action,opts={}){
   return rpc({p_action:action,p_token:token,p_code:opts.code||room?.code||null,p_rev:opts.rev??null,p_symbol:opts.symbol??null,p_timed:!relaxed,p_run:room?.run||null});
 }
