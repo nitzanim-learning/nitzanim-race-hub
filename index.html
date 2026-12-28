@@ -33,7 +33,7 @@
   <noscript><p class="panel">כדי שמסך הסיום ייפתח, הפעילו JavaScript. אפשר לסרוק קוד בכל תחנה.</p></noscript>
   <section class="panel" aria-labelledby="stations-heading">
     <h2 id="stations-heading">כל התחנות</h2>
-    <p class="soft" id="map-instructions">אין סדר קבוע. סרקו את הקוד בתחנה שאליה הגעתן, ובכל פעם עברו לתחנה שעוד לא השלמתן. השתמשו באותו טלפון ודפדפן כדי לשמור על ההתקדמות.</p>
+    <p class="soft" id="map-instructions">אין סדר קבוע. סרקו את הקוד בתחנה שאליה הגעתן, או פתחו תחנה מכאן ישירות. בכל פעם עברו לתחנה שעוד לא השלמתן. השתמשו באותו טלפון ודפדפן כדי לשמור על ההתקדמות.</p>
     <p id="race-map-progress" role="status"></p>
     <div class="finish-again" id="finish-again" hidden>
       <button class="btn" type="button" id="reopen-finish" aria-haspopup="dialog">פתחו את מסך הסיום</button>
@@ -43,12 +43,12 @@
     </div>
     <p class="soft" id="stations-shown" role="status" aria-atomic="true"></p>
     <ol class="stations participant-stations" id="participant-stations" role="list">
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</span><small data-race-station-status class="state"></small></li>
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</span><small data-race-station-status class="state"></small></li>
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="03"></span>מעבדת הפתרונות</span><small data-race-station-status class="state"></small></li>
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="04"></span>מערכת הקולות</span><small data-race-station-status class="state"></small></li>
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</span><small data-race-station-status class="state"></small></li>
-      <li class="station"><span class="station-label"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</span><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-01-sync-vault/"><span class="number" aria-hidden="true" data-number="01"></span>כספת ניצנים</a><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-02-group-photo/"><span class="number" aria-hidden="true" data-number="02"></span>קליק קבוצתי</a><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-03-local-ai-manifesto/"><span class="number" aria-hidden="true" data-number="03"></span>מעבדת הפתרונות</a><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-04-external-wall/"><span class="number" aria-hidden="true" data-number="04"></span>מערכת הקולות</a><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-05-social-circle/"><span class="number" aria-hidden="true" data-number="05"></span>מעגל האמון והקול</a><small data-race-station-status class="state"></small></li>
+      <li class="station"><a class="station-label" href="https://nitzanim-learning.github.io/nitzanim-race-06-python-lab/"><span class="number" aria-hidden="true" data-number="06"></span>מעבדת Python</a><small data-race-station-status class="state"></small></li>
     </ol>
     <article class="station bonus-station" aria-labelledby="bonus-station-title">
       <a href="./bonus-signal/" id="bonus-station-title" aria-describedby="bonus-station-note"><span class="number" aria-hidden="true" data-number="07"></span>מבצע אות <span class="bonus-tag">בונוס</span><span class="bonus-arrow" aria-hidden="true">←</span></a>
