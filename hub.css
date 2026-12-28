@@ -268,6 +268,9 @@ body:has(.finish-dialog[open]){overflow:hidden}
 }
 
 .participant-stations .station-label{display:flex;align-items:center;gap:.5rem;padding:.64rem .65rem .2rem;font-weight:800;overflow-wrap:anywhere}
+.participant-stations a.station-label{color:inherit;text-decoration:none;min-block-size:44px}
+.participant-stations a.station-label:hover,.participant-stations a.station-label:focus-visible{text-decoration:underline}
+.participant-stations a.station-label::after{content:"←";margin-inline-start:auto;font-weight:800;opacity:.65}
 .participant-stations .station[data-done]{border-color:#317068}
 .participant-stations .state[data-state=ready]{color:#174e4c}
 #race-map-progress{font-weight:750}
